@@ -47,6 +47,8 @@ button{font-size:13px}button:only-child{grid-column:1/-1}#log,#reg{font-size:12.
 #opts .wide{grid-column:1/-1;text-align:center}meter{height:9px}
 #title{position:fixed;inset:0;background:linear-gradient(#e0243f,#6d0718);z-index:7;display:flex;padding:12px;overflow:auto}#title[hidden]{display:none}
 #title button{text-align:center;margin:0}#title #go{margin-top:12px;width:100%;font-size:20px}#title h1{margin:4px 0;color:#c8102e}button[aria-pressed=true]{background:var(--hi);border-width:4px}input{font:inherit;padding:6px;width:60%;border-radius:8px;border:2px solid #888}
+#lot{display:grid;grid-template-columns:repeat(5,1fr);font-size:24px;background:#6b6f7a;border-radius:10px}#lot span{height:34px}#lot .road{background:#454954;border-block:1px dashed #ffd23f}
+.tag{font-size:13px;border-top:6px solid #8b5a2b}#br .card{max-height:100%;overflow:auto;margin:auto}
 </style></head><body>
 <main>
 <header><span>Register Rush</span><span id="hud"></span><button id="music" style="margin:0 0 0 auto;padding:2px 8px">Music on</button><button id="mute" style="margin:0;padding:2px 8px">Sound on</button><span id="goals"></span></header>
@@ -422,5 +424,101 @@ seasons.forEach(([id])=>$('s_'+id).onclick=()=>{season=id;press('s',Object.keys(
 $('go').onclick=()=>{me=($('name').value||'').trim().slice(0,14)||'Alex';o.hidden=true;$('end').hidden=true;n=0;sold={sel:0,reams:0,offers:0,sales:0,rev:0};C.done={};next()}}
 const seasonFinish=finish;finish=f=>{seasonFinish(f);setTimeout(()=>{const b=document.createElement('button');b.textContent='Change character or season';b.onclick=title;$('end').firstElementChild&&$('end').firstElementChild.append(b)},f?1500:400)};
 C.fit=0;title();
+</script>
+<script>
+// Wardrobe: each season has many full looks
+function costume(path,oval,box,g){const t=(e,x,y,z)=>{g.font=z+'px serif';g.textAlign='center';g.fillStyle='#000';g.fillText(e,x,y)},
+body=c=>path(c,'M54 172 Q50 116 78 111 Q100 104 122 111 Q150 116 146 172 Z'),cap=c=>path(c,'M70 60Q74 34 100 36Q128 34 130 60Z'),brim=(c,rx=48)=>oval(c,100,54,rx,8),
+cone=(c,c2)=>{path(c,'M68 56L104 4L132 56Z');box(c2,62,52,76,10,5)},hood=c=>path(c,'M64 116Q48 34 100 34Q152 34 136 116L124 108Q140 48 100 46Q60 48 76 108Z'),
+ears=(c,c2)=>{path(c,'M72 58L74 24L94 46Z M128 58L126 24L106 46Z');path(c2,'M78 50L78 36L88 46Z M122 50L122 36L112 46Z',0)},shades=()=>{box('#222',77,71,21,13,6);box('#222',102,71,21,13,6);path(null,'M98 75h4')},
+stripes=c=>{for(let y=122;y<168;y+=14)box(c,66,y,68,6,2,0)},mask=c=>{box(c,72,70,56,15,7,.8);oval('#fff',88,77,6,4);oval('#fff',112,77,6,4);oval('#222',88,77,2,2,0);oval('#222',112,77,2,2,0)},
+looks={fall:[
+()=>{body('#4b2a6b');cone('#2d2140','#2d2140');box('#e8902a',78,44,46,7)},
+()=>{body('#ef8a1f');path(null,'M82 114Q68 142 82 170M118 114Q132 142 118 170');box('#3e8a3a',94,34,12,14)},
+()=>{body('#222');path('#8a0f24','M78 112L46 90L56 170L72 170Z M122 112L154 90L144 170L128 170Z');path('#fff','M92 98l3 8 3-7z M102 99l3 7 3-8z',.8)},
+()=>{body('#f4f4f4');hood('#f4f4f4');t('👻',100,152,30)},
+()=>{body('#222');path(null,'M100 114V170M80 126H120M82 140H118M86 154H114',.1);for(const y of[124,138,152])box('#eee',80,y,40,6,3,0);box('#eee',97,114,6,54,2,0);oval('#222',88,78,9,9);oval('#222',112,78,9,9)},
+()=>{body('#f4f4f4');stripes('#c8102e');cap('#c8102e');oval('#fff',126,42,5,5);box('#222',77,70,21,15,7);path(null,'M70 62L130 82',2)},
+()=>{body('#ded6bc');stripes('#b8ae90');for(const y of[54,66,88])box('#ded6bc',71,y,58,8,3)},
+()=>{body('#a9713d');brim('#7a4a22',52);cap('#8b5a2b');t('⭐',100,146,22)},
+()=>{body('#e8ecf2');oval('rgba(150,210,255,.3)',100,74,44,44);box('#2f6fdb',84,128,32,18,4);t('🚀',100,143,14)},
+()=>{body('#333');ears('#333','#ff9ab8');path(null,'M62 88l20 4M62 98l20-2M138 88l-20 4M138 98l-20-2',1);oval('#ff9ab8',100,89,4,3)},
+()=>{body('#2f6fdb');path('#c8102e','M78 112L44 168L66 170Z M122 112L156 168L134 170Z');mask('#c8102e');t('⚡',100,148,30)},
+()=>{body('#ffd23f');for(const[x,y,c]of[[80,130,'#e02030'],[120,146,'#2f6fdb'],[94,158,'#2c9c5a']])oval(c,x,y,8,8);for(const x of[68,78,122,132])oval('#2c9c5a',x,x<80?60:60,11,13);oval('#e02030',100,88,7,7)},
+()=>{body('#3a2a8a');cone('#3a2a8a','#2b2070');t('✨',102,40,16);path('#eee','M76 94Q100 160 124 94Q100 116 76 94Z')},
+()=>{body('#56702f');box('#222',70,42,60,18,3);oval('#999',66,98,5,5);oval('#999',134,98,5,5);path(null,'M84 56l6 6M92 54l-4 9')},
+()=>{body('#d9a05b');box('#c0442c',86,110,28,62,14);path(null,'M100 116q12 8 0 16t0 16t0 16',3);cap('#c0442c')},
+()=>{body('#ffd23f');stripes('#222');path(null,'M88 48L78 24M112 48L122 24',2.5);oval('#222',78,22,6,6);oval('#222',122,22,6,6)}],
+winter:[
+()=>{body('#c8102e');path('#c8102e','M70 58Q86 12 128 26L144 62L128 54Z');box('#fff',68,52,64,11,5);oval('#fff',144,64,8,8);box('#222',66,146,68,9,1);path('#fff','M76 96Q100 140 124 96Q100 112 76 96Z')},
+()=>{body('#7a4a22');path(null,'M82 48L66 18M74 32L60 34M70 24L74 12M118 48L134 18M126 32L140 34M130 24L126 12',5);oval('#e02030',100,87,6,5)},
+()=>{body('#1f6b3a');t('🎄',100,154,32);t('❄️',76,134,12);t('❄️',124,134,12)},
+()=>{body('#2c9c5a');cone('#2c9c5a','#c8102e');ears('rgba(0,0,0,0)','rgba(0,0,0,0)');path('#f1c7a0','M74 72L54 62L74 90Z M126 72L146 62L126 90Z');oval('#ffd23f',104,6,6,6)},
+()=>{body('#fff');for(const y of[128,144,160])oval('#222',100,y,4,4);box('#222',78,14,44,38,3);brim('#222',36);box('#c8102e',72,106,56,10,4);path('#ef8a1f','M100 84L126 90L100 92Z')},
+()=>{body('#c8102e');box('#ffd23f',92,112,16,60,0);box('#ffd23f',62,136,76,14,0);t('🎀',100,46,34)},
+()=>{body('#2f6fdb');cap('#e8902a');oval('#fff',100,34,9,9);box('#e8902a',74,106,52,14,7);box('#e8902a',106,112,14,44,5)},
+()=>{body('#7a4bb5');path(null,'M66 74Q70 30 100 34Q130 30 134 74',5);oval('#ff9ab8',68,80,11,14);oval('#ff9ab8',132,80,11,14);t('⛄',100,154,26)},
+()=>{body('#b5713a');path(null,'M68 118q8 6 16 0t16 0t16 0t16 0',3.5);for(const y of[138,154])oval('#e02030',100,y,5,5);cap('#b5713a')},
+()=>{body('#222');cone('#d4af37','#d4af37');t('🎉',132,140,26);t('2027',100,150,18)},
+()=>{body('#eef4ff');hood('#8fb7e8');t('❄️',100,150,30)}],
+spring:[
+()=>{body('#f4cf2a');hood('#f4cf2a');path(null,'M100 114V170')},
+()=>{body('#e8902a');path(null,'M142 130V40',4);path('#2f6fdb','M96 42Q142-10 192 42Q168 30 142 42Q120 30 96 42Z')},
+()=>{body('#3a8f5a');brim('#2f7a4a',40);cap('#3a8f5a')},
+()=>{body('#57b45a');hood('#57b45a');for(const x of[80,120]){oval('#57b45a',x,34,13,13);oval('#fff',x,32,7,7);oval('#222',x,33,3,3,0)}},
+()=>{body('rgba(190,230,255,.75)');hood('rgba(190,230,255,.75)');t('🌧️',100,150,24)},
+()=>{body('#e86aa0');path(null,'M60 120V46',4);oval('#ffd23f',60,42,34,13)},
+()=>{body('#f3d5e4');for(const[x,y]of[[78,130],[122,132],[100,154],[86,162],[118,160]])t('🌸',x,y,15);t('🌷',128,56,24);brim('#e8c982',40)},
+()=>{body('#d8c49a');path(null,'M78 112L100 140L122 112M100 140V170');cap('#8a6a44');brim('#8a6a44',38)},
+()=>{body('#c8102e');for(const[x,y]of[[82,128],[116,126],[96,148],[124,152],[76,156]])oval('#222',x,y,6,6,0);path(null,'M88 48L80 26M112 48L120 26',2.5);oval('#222',80,24,5,5);oval('#222',120,24,5,5)},
+()=>{body('#6fa8dc');ears('#eee','#ff9ab8');t('🐣',100,152,28)},
+()=>{body('#2b3a67');t('🎓',102,52,48)}],
+summer:[
+()=>{body('#ff8a5c');oval('#e8c982',100,52,52,11);oval('#e8c982',100,44,28,15);shades()},
+()=>{body('#f1c7a0');box('rgba(80,200,255,.55)',74,68,52,22,9);path(null,'M128 82Q142 80 140 46',5);oval('#ff7aa8',100,152,50,16)},
+()=>{body('#18a5a0');for(const[x,y]of[[80,130],[118,140],[88,156],[112,162]])t('🌺',x,y,13);for(let x=80;x<=120;x+=8)oval(x%16?'#ff5c8a':'#ffd23f',x,112+Math.sin((x-80)/13)*11,5,5,.7)},
+()=>{body('#fff');stripes('#2f6fdb');cap('#c8102e');path('#c8102e','M96 56Q130 48 146 60L110 62Z');shades()},
+()=>{body('#f1c7a0');box('#ff5c8a',68,128,64,44,6);path('#5ad1e8','M148 172Q132 90 158 30Q184 90 168 172Z');shades()},
+()=>{body('#e02030');box('#fff',94,128,12,32,1,0);box('#fff',84,138,32,12,1,0);oval('rgba(255,70,50,.35)',100,86,24,10,0)},
+()=>{body('#f7f0d8');path('#ff9a3c','M62 116L86 110L92 170L58 170Z M138 116L114 110L108 170L142 170Z');t('🌞',100,44,28)},
+()=>{body('#57b45a');t('🍉',100,156,40);cap('#e02030');for(const x of[88,100,112])oval('#222',x,52,2,3,0)},
+()=>{body('#ffd23f');t('🕶️',100,88,44);t('🍦',136,142,30)},
+()=>{body('#3a5f8a');brim('#b89a5a',42);cap('#b89a5a');t('🎣',136,120,30);t('🐟',100,156,22)},
+()=>{body('#ff7aa8');t('🦩',100,156,34);t('🌴',100,44,30)}]}[season];
+C.fit2=C.fit2??WARD[season].pop()??Math.random()*looks.length|0;looks[C.fit2%looks.length]()}
+// Outfit order is shuffled so looks don’t repeat
+const WARD={};const deal=()=>{for(const[k,m]of[['fall',16],['winter',11],['spring',11],['summer',11]])WARD[k]=[...Array(m).keys()].sort(()=>Math.random()-.5)};deal();
+// Four customer problems per shift, each its own game
+let issue={},helped=0;
+const bar=()=>'<button id=skip>Get a coworker to do it</button>';
+function solved(ok,msg,done){snd(ok?'cash':'mad');card(`<h2>${ok?'Nice work!':'That went badly'}</h2><p>${msg}</p><button id=back>Back to the register</button>`);$('back').onclick=()=>{br().hidden=true;if(ok){helped++;C.trust+=12;C.pat=Math.min(100,C.pat+15)}else{C.trust-=6;C.pat=Math.max(24,C.pat-25);C.upset=true}mood();done()}}
+const skipper=(done)=>{$('skip').onclick=()=>solved(false,'Your coworker took forever.',done)};
+function parking(done){let x=2,y=6,lives=3,tick=0,cars=[];card(`<h2>Carry it out to the car</h2><p id=score></p><div id=lot></div><div class=grid style="grid-template-columns:repeat(4,1fr)"><button id=pl>⬅️</button><button id=pu>⬆️</button><button id=pd>⬇️</button><button id=pr>➡️</button></div>${bar()}`);
+const show=()=>{let h='';for(let r=0;r<7;r++)for(let c=0;c<5;c++)h+=`<span class=${r%2?'road':''}>${r==y&&c==x?'📦':r==0&&c==2?'🚙':cars.find(a=>a.r==r&&a.c==c)?.e||(r==2&&c==0||r==4&&c==4?'🛒':'')}</span>`;$('lot').innerHTML=h;$('score').textContent=`Reach the blue car. Dodge traffic and carts. Lives ${lives}`};
+const check=()=>{if(y==0&&x==2)return solved(true,'Loaded up. The customer is thrilled.',done);if(cars.some(a=>a.r==y&&a.c==x)||(y==2&&x==0)||(y==4&&x==4)){lives--;snd('mad');x=2;y=6;if(!lives)return solved(false,'You dropped everything in the lot.',done)}show()};
+const move=(dx,dy)=>{x=Math.max(0,Math.min(4,x+dx));y=Math.max(0,Math.min(6,y+dy));check()};
+$('pl').onclick=()=>move(-1,0);$('pr').onclick=()=>move(1,0);$('pu').onclick=()=>move(0,-1);$('pd').onclick=()=>move(0,1);skipper(done);
+spin=setInterval(()=>{tick++;cars.forEach(a=>a.c+=a.d);cars=cars.filter(a=>a.c>=0&&a.c<5);for(const r of[1,3,5])if(Math.random()<.3){const d=r==3?-1:1;cars.push({r,c:d>0?0:4,d,e:R(['🚗','🚕','🛻'])})}check()},600);show()}
+function copies(done){const O=[['How many',['10','25','50','100']],['Color',['Black and white','Full color']],['Sides',['One-sided','Two-sided']],['Paper',['Plain white','Cardstock','Bright yellow']],['Finish',['None','Stapled','Hole punched']]],want=O.map(o=>R(o[1])),got=[];
+card(`<h2>“I need copies.”</h2><p>Remember the order!</p>${O.map((o,i)=>`<div class=row><span>${o[0]}</span><b>${want[i]}</b></div>`).join('')}<p id=score></p>${bar()}`);
+const panel=()=>{card(`<h2>🖨️ Copier</h2>${O.map((o,i)=>`<p style="margin:6px 0 2px">${o[0]}</p><div class=grid style="grid-template-columns:repeat(${o[1].length},1fr)">${o[1].map((v,j)=>`<button id=c${i}_${j} aria-pressed=false>${v}</button>`).join('')}</div>`).join('')}<button id=print>PRINT</button>${bar()}`);
+O.forEach((o,i)=>o[1].forEach((v,j)=>$(`c${i}_${j}`).onclick=()=>{got[i]=v;snd('tap');o[1].forEach((_,k)=>$(`c${i}_${k}`).setAttribute('aria-pressed',k==j))}));
+$('print').onclick=()=>{const wrong=want.filter((w,i)=>got[i]!=w).length;solved(!wrong,wrong?`${wrong} setting(s) wrong. Reprint time.`:'Every setting perfect.',done)};skipper(done)};
+let left=7;skipper(done);spin=setInterval(()=>{if(--left<=0)return panel();$('score').textContent=left+' seconds to memorize'},1000)}
+function rush(done){const STEPS=['🔫 Scan','🛍️ Bag','💳 Take payment'];let at=0,served=0,lost=0,q=[0,1,2].map(()=>({s:0,t:100}));
+card(`<h2>Mad rush!</h2><p id=score></p><div class=grid style="grid-template-columns:repeat(3,1fr)">${[0,1,2].map(i=>`<div><div id=w${i}></div><meter id=m${i} max=100 low=30 high=60 optimum=100></meter><button id=r${i}></button></div>`).join('')}</div>${bar()}`);
+const show=()=>{q.forEach((c,i)=>{$('w'+i).textContent=`${i==at?'🏃':'　'} Register ${i+1}`;$('m'+i).value=c.t;$('r'+i).textContent=i==at?STEPS[c.s]:'Run here'});$('score').textContent=`Serve 7 before 3 walk out. Served ${served}, walked ${lost}`};
+q.forEach((c,i)=>$('r'+i).onclick=()=>{if(at!=i){at=i;snd('tap')}else{snd('beep');if(++c.s>2){served++;snd('cash');q[i]={s:0,t:100};if(served>=7)return solved(true,'You cleared the line!',done)}}show()});skipper(done);
+spin=setInterval(()=>{q.forEach((c,i)=>{c.t-=3+i;if(c.t<=0){lost++;snd('mad');q[i]={s:0,t:100}}});if(lost>=3)return solved(false,'The line gave up on you.',done);show()},450);show()}
+function shelf(done){const P=[['📎','Clips',3.49],['🖊️','Pens',7.99],['📓','Notebook',4.29],['✂️','Scissors',5.29],['🗂️','Folders',12.49],['🖍️','Crayons',2.99]],target=R(P);let order=[...P].sort(()=>Math.random()-.5),first=null,left=45;
+if(order.every((p,i)=>p==P[i]))order.reverse();
+card(`<h2>Price check: ${target[1]}</h2><p>The shelf is a mess. Tap two products to swap them until each sits on its own label.</p><p id=score></p><div class=grid style="grid-template-columns:repeat(3,1fr)">${P.map((p,i)=>`<div><button id=sh${i}></button><div class=tag>${p[1]}</div></div>`).join('')}</div>${bar()}`);
+const show=()=>order.forEach((p,i)=>{$('sh'+i).textContent=p[0]+(p==P[i]?' ✓':'');$('sh'+i).setAttribute('aria-pressed',first===i)});
+P.forEach((_,i)=>$('sh'+i).onclick=()=>{snd('tap');if(first===null){first=i;return show()}[order[first],order[i]]=[order[i],order[first]];first=null;show();if(order.every((p,k)=>p==P[k]))solved(true,`${target[1]} are ${money(target[2])}. Fixed the shelf too.`,done)});skipper(done);show();
+spin=setInterval(()=>{if(--left<=0)return solved(false,'The customer gave up waiting on that price.',done);$('score').textContent=left+' seconds'},1000)}
+const issueNext=next;next=()=>{if(n==0){const at=[1,2,3,4,6,7,8,10,11,12,13,15,16,17].sort(()=>Math.random()-.5);issue={};['carry','copies','rush','shelf'].forEach((k,i)=>issue[at[i]]=k);helped=0;deal()}
+const i=n;issueNext();const g={copies,rush,shelf}[issue[i]];if(g&&i==n&&br().hidden){$('ev').hidden=true;issue[i]=null;g(()=>{})}};
+const issueRing=ring;ring=()=>{if(issue[n]=='carry'){issue[n]=null;say("Could you help me get this out to my car?");return parking(issueRing)}issueRing()};
+br().hidden=true;
 </script>
 </body></html>
