@@ -40,15 +40,20 @@ button{font-size:13px}button:only-child{grid-column:1/-1}#log,#reg{font-size:12.
 #ev .card{max-height:100%;overflow:auto}.bob .prop{animation:bob .6s ease-in-out infinite alternate}.run{animation:run 2.4s ease-in-out infinite alternate}.shake{animation:shake .15s linear infinite alternate}.chomp .prop{animation:chomp 2s steps(4) forwards;transform-box:fill-box;transform-origin:center}
 @keyframes bob{to{transform:translateY(-10px)}}@keyframes run{to{transform:translateX(120px)}}@keyframes shake{to{transform:translateX(7px)}}@keyframes chomp{to{transform:translate(-75px,0) scale(.15)}}
 @media(prefers-reduced-motion:reduce){#ev svg *{animation:none!important}}
+#br{position:fixed;inset:0;background:#000c;z-index:6;display:flex;padding:12px;overflow:auto}#br[hidden]{display:none}#br button{text-align:center}
+.meterbar{position:relative;height:44px;border:3px solid var(--ink);border-radius:22px;font-size:28px}.meterbar i{position:absolute;left:38%;width:24%;top:0;bottom:0;background:#3ecf6a}.meterbar b{position:absolute;top:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#br .grid button{font-size:28px;margin:0;aspect-ratio:1}
+#opts button{font-size:15px}#field{display:grid;grid-template-columns:repeat(3,1fr);font-size:28px;border:3px solid var(--ink);border-radius:10px}#field span{height:38px}
+#opts .wide{grid-column:1/-1;text-align:center}meter{height:9px}
 </style></head><body>
 <main>
 <header><span>Register Rush</span><span id="hud"></span><button id="music" style="margin:0 0 0 auto;padding:2px 8px">Music on</button><button id="mute" style="margin:0;padding:2px 8px">Sound on</button><span id="goals"></span></header>
 <div id="stage"><canvas id="c" aria-label="Customer at the register"></canvas>
 <div id="log" aria-live="polite"></div><div class="screen"><div id="reg"></div></div>
-<div class="status"><div id="who"></div><meter id="pat" min="0" max="100" low="35" high="65" optimum="100" value="100" aria-label="Customer patience"></meter></div>
+<div class="status"><div id="who"></div><div style="font-size:12px">Patience</div><meter id="pat" min="0" max="100" low="35" high="65" optimum="100" value="100" aria-label="Customer patience"></meter><div style="font-size:12px">Buying mood</div><meter id="int" min="0" max="100" low="45" high="64" optimum="100" value="30" aria-label="Buying mood"></meter></div>
 <div id="opts"></div></div>
 <div id="end" hidden></div>
-<div id="fx" aria-live="polite"></div><div id="ev" hidden></div>
+<div id="fx" aria-live="polite"></div><div id="ev" hidden></div><div id="br" hidden></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),R=a=>a[Math.random()*a.length|0],money=n=>'$'+n.toFixed(2);
@@ -246,5 +251,136 @@ function menuFix(){const b=document.createElement('button');b.textContent='“So
 const baseMenu=menu;menu=()=>{baseMenu();if(C.upset)menuFix()};
 const baseNext=next;next=()=>{if(n==0)newShift();baseNext();if(n>0&&n<SHIFT&&Math.random()<.32)event()};
 newShift();hud();
+</script>
+<script>
+const BREAKS={5:'Break time',9:'Lunch break',14:'Last break'};
+let taken={},boost=0,left=0,spin;
+const ROOM=`<svg viewBox="0 0 320 130" aria-label="The breakroom" stroke="#2b2230" stroke-width="2"><rect width="320" height="130" fill="#cfe3d8"/><rect y="104" width="320" height="26" fill="#9c8f86"/><rect x="12" y="14" width="54" height="90" fill="#d63a4f"/><text x="39" y="34" font-size="11" text-anchor="middle" fill="#fff" stroke="none">SNACKS</text><text x="39" y="58" font-size="18" text-anchor="middle">🍫🥨</text><text x="39" y="82" font-size="18" text-anchor="middle">🥤🍪</text><rect x="240" y="52" width="66" height="14" fill="#eee"/><rect x="248" y="28" width="30" height="24" fill="#555"/><text x="293" y="50" font-size="20">☕</text><circle cx="160" cy="46" r="20" fill="#f1c7a0"/><path d="M140 40Q155 14 181 42Q165 30 140 40Z" fill="#4a2c1d"/><path d="M152 52Q160 60 169 52" fill="none"/><circle cx="153" cy="45" r="2"/><circle cx="168" cy="45" r="2"/><path d="M134 104L140 72Q160 62 181 72L187 104Z" fill="#c8102e"/><rect x="100" y="92" width="120" height="10" fill="#a86d38"/><text x="120" y="90" font-size="18">🥪</text></svg>`;
+const br=()=>$('br'),card=h=>{clearInterval(spin);br().hidden=false;br().innerHTML=`<div class=card>${h}</div>`};
+function lounge(title,done){$('opts').innerHTML='';snd('door');
+card(`<h2>${title}</h2>${ROOM}<p>Win a minigame to start your next three customers in a better mood.</p><button id=g1>🗑️ Paper ball toss</button><button id=g2>🧠 Snack memory match</button><button id=skip>Skip and get back to work</button>`);
+$('g1').onclick=()=>toss(done);$('g2').onclick=()=>memory(done);$('skip').onclick=()=>{br().hidden=true;done()}}
+function result(pts,msg,done){boost=pts;left=pts?3:0;snd(pts?'cash':'mad');card(`<h2>${msg}</h2><p>${pts?'+'+pts+' patience for your next three customers.':'No bonus this time. At least you sat down.'}</p><button id=back>Back to the floor</button>`);$('back').onclick=()=>{br().hidden=true;done()}}
+function toss(done){let shots=5,made=0,pos=0,dir=1;
+card(`<h2>Paper ball toss</h2><p>Throw when the ball is in the green zone.</p><div class=meterbar><i></i><b id=ball>📄</b></div><p id=score>5 throws left</p><button id=throw>Throw!</button>`);
+spin=setInterval(()=>{pos+=dir*(3+made);if(pos>=92){pos=92;dir=-1}if(pos<=0){pos=0;dir=1}$('ball').style.left=pos+'%'},30);
+$('throw').onclick=()=>{const hitIt=pos>36&&pos<56;if(hitIt)made++;shots--;snd(hitIt?'cash':'tap');$('score').textContent=`${hitIt?'Swish!':'Off the rim.'} ${made} made, ${shots} left`;if(!shots)result(made*3,`You made ${made} of 5`,done)}}
+function memory(done){const cards=[...'🍩🍫🥨🍪🥤🍎'].flatMap(x=>[x,x]).sort(()=>Math.random()-.5);let open=[],found=0,miss=0,lock=false;
+card(`<h2>Snack memory match</h2><p id=score>Find all 6 pairs. Fewer misses, bigger bonus.</p><div class=grid>${cards.map((c,i)=>`<button id=m${i}>❓</button>`).join('')}</div><button id=quit>Give up</button>`);
+$('quit').onclick=()=>result(0,'Break’s over',done);
+cards.forEach((c,i)=>{const el=$('m'+i);el.onclick=()=>{if(lock||el.textContent!='❓')return;el.textContent=c;snd('tap');open.push([el,c]);if(open.length<2)return;const[a,b]=open;open=[];
+if(a[1]==b[1]){found++;snd('beep');if(found==6)result(miss<5?15:miss<9?10:5,`All matched, ${miss} misses`,done)}else{miss++;lock=true;setTimeout(()=>{a[0].textContent=b[0].textContent='❓';lock=false},700)}}})}
+const floorNext=next;next=()=>{if(n==0){taken={};left=0}
+if(BREAKS[n]&&!taken[n]){taken[n]=true;return lounge(BREAKS[n],next)}
+floorNext();if(left>0&&n<SHIFT){left--;C.pat=Math.min(100,C.pat+boost);mood();say('You’re refreshed from your break.','sys')}};
+</script>
+<script>
+// Each turn: 2 good [line, reply] and 2 bad, drawn from a deck
+const TALK={
+hello:{g:[["Hi there! Find everything okay?","I did, thanks for asking."],["Good picks. Looks like you’ve got plans.","You could say that."],["Hey, glad you came in. How’s your day?","Better than this morning."],["Take your time, I’ll get these scanned for you.","Oh, nice. Thank you."]],
+b:[["You need Select. Trust me.","You haven’t even said hello."],["Phone number?","...Wow. Okay."],["Ugh, what a shift. Don’t mind me.","Should I come back later?"],["Is that everything? There’s a line.","Sorry for shopping, I guess."]]},
+ask:{g:[["What’s all this for, if you don’t mind me asking?",""],["Working on a project?",""],["Do you end up printing much for this kind of thing?",""],["Is this for home, school or work?",""]],
+b:[["Let me guess, you can’t get organized?","Excuse me?"],["Why buy this one? The other is better.","Then why do you sell it?"],["Anyway, about our membership...","I was still talking."],["Mm-hm. Cool. Whatever it’s for.","Right."]]},
+sel:{g:["With what you’ve told me, Select would take {save} off today, plus $50 to print.","Sounds like you might print. Select is $49 a year and includes a $50 print credit.","Can I show you the math? {save} off now and discounts all year.","No pressure, but Select’s print credit could cover your next job."],
+b:["Everybody gets Select. You should too.","You’d be crazy to pay full price.","I really need this sale. Please?","It’s only $49. You can afford that, right?"]},
+pap:{g:["Projects eat paper. Want {q} ream(s) for {price} while you’re here?","Before you run out mid-job: {q} ream(s), {price}. Want it?","You’re at the register anyway. {q} ream(s) for {price}?"],b:["Grab a case. You can never have too much.","I’ll just add some paper to this, okay?"]},
+obj:[["$49 feels like a lot.","Fair. There’s a $50 print credit, if you’ll use it.","Today alone it’s {save} off."],
+["I don’t shop here much.","Then only do it if you’ve got one print job coming.","You’d still save {save} on this trip."],
+["Let me think about it.","Of course. Here’s the short version: $49, $50 in print.","What part would help you decide?"],
+["I’ve got enough memberships.","I get it. This one’s just 12 months of discounts and print credit.","Would you use $50 of printing this year?"],
+["I’m on a tight budget.","Then skip it unless you’d pay for printing anyway.","Fair. It’s {save} off today, against $49."],
+["I still have some at home.","No problem, as long as it’ll get you through.","How fast do you usually go through it?"]],
+bad:["Come on, don’t be cheap.","The offer disappears in ten seconds!","I’ll just keep asking until you say yes.","Everyone else said yes today.","You’ll regret it. Big time.","So that’s a yes? I’m hearing yes."]};
+const two=(k,a)=>[pick(k,a),pick(k,a)];
+const four=list=>choices(list.sort(()=>Math.random()-.5).map(([l,f])=>[l,()=>{say(l,'me');f()}]));
+const tune=t=>fill(t);
+function good(reply,next_){C.score++;C.pat=Math.min(100,C.pat+4);mood();if(reply)say(reply);next_()}
+function bad(reply,cost,next_){C.score--;say(reply);if(!hit(-cost))next_()}
+function talk(){C.score=Math.round(C.trust/10);const g=two('hg',TALK.hello.g),b=two('hb',TALK.hello.b);
+if(C.upset){g[0]=["So sorry about the wait. Let’s get you taken care of.","...All right. Thanks for saying so."];g[1]=["That’s on me. Thank you for sticking around.","Fine. Just ring me up nicely."]}
+four([...g.map(([l,r])=>[l,()=>{C.upset=false;good(r,askTurn)}]),...b.map(([l,r])=>[l,()=>bad(r,16,askTurn)])])}
+function askTurn(){const w=C.w,tell=()=>{say(`I’m ${w[0]}. ${w[1]}`);C.known=true;pitchTurn()};
+four([...two('ag',TALK.ask.g).map(([l])=>[l,()=>good('',tell)]),...two('ab',TALK.ask.b).map(([l,r])=>[l,()=>bad(r,14,pitchTurn)])])}
+function pitchTurn(){const need=C.w[3],q=need==3&&sub()>=150?10:need>=2&&sub()>=100?3:1,price=q==10?39.99:q==3?11.99:6.99;
+const pl=t=>t.replace('{q}',q).replace('{price}',money(price));
+const sels=two('sg',TALK.sel.g).map(t=>[tune(t),()=>good('',()=>answer('sel'))]);
+if(need>0){const l=pl(pick('pg',TALK.pap.g));sels[1]=[l,()=>good('',()=>answer('pap',q,price))]}
+four([...sels,[pick('sb',TALK.sel.b),()=>bad("Please stop.",20,finishUp)],[pl(pick('pb',TALK.pap.b)),()=>bad(need?"Whoa, slow down.":"I don’t even use paper!",need?16:24,finishUp)]])}
+function answer(what,q,price){if(what=='sel'&&C.member){say("I’m already a member! It’s under my phone number.");return finishUp()}
+if(C.score>=2&&Math.random()<.25)return close(what,q,price);
+const O=what=='pap'?TALK.obj[5]:pick('o2',TALK.obj.slice(0,5));say(O[0]);
+const win=()=>{if(Math.random()<.2+C.score*.22+(C.w[4]||what=='pap'?.1:-.2))close(what,q,price);else{say("I’ll pass today, but thanks for being cool about it.");finishUp()}};
+four([...[O[1],O[2]].map(l=>[tune(l),()=>good('',win)]),...two('bd',TALK.bad).map(l=>[l,()=>bad(pick('mad',["Seriously?","Not a great look.","Okay, that’s enough.","No. Just no."]),22,finishUp)])])}
+function close(what,q,price){sold.offers++;sold.sales++;say(pick('yy',["All right, add it.","You know what? Sure.","That actually helps. Yes."]));
+if(what=='sel'){C.sel=true;sold.sel++;snd('cash');reg();party('sel')}else{C.paper=[q,price];sold.reams+=q;snd('cash');reg()}hud();if(C.second||(what=='sel'&&!C.w[3]))return finishUp();C.second=true;second(what=='sel'?'pap':'sel')}
+function second(what){const q=C.w[3]>=2&&sub()>=100?3:1,price=q==3?11.99:6.99,pl=t=>tune(t.replace('{q}',q).replace('{price}',money(price)));
+const go=()=>good('',()=>{if(what=='sel'&&C.member){say("I’m already a member!");return finishUp()}if(Math.random()<.15+C.score*.1)close(what,q,price);else{say("Just the one extra today, thanks.");finishUp()}});
+const good2=what=='pap'?two('pg2',TALK.pap.g).map(t=>[pl(t),go]):two('sg2',TALK.sel.g).map(t=>[pl(t),go]);
+const bad2=(what=='pap'?TALK.pap.b:two('sb2',TALK.sel.b)).map(t=>[pl(t),()=>bad("Don’t push your luck.",18,finishUp)]);
+four([...good2,...bad2])}
+function finishUp(){choices([['Finish the sale',ring]])}
+menu=talk;
+// Harder break games
+function lounge(title,done){$('opts').innerHTML='';snd('door');
+card(`<h2>${title}</h2>${ROOM}<p>Win to start your next three customers happier.</p><div class=grid style="grid-template-columns:1fr 1fr"><button id=g1>🗑️<br>Windy toss</button><button id=g2>🧠<br>Memory</button><button id=g3>🛒<br>Ream catch</button><button id=g4>🧮<br>Price blitz</button></div><button id=skip>Skip break</button>`);
+$('g1').onclick=()=>toss(done);$('g2').onclick=()=>memory(done);$('g3').onclick=()=>catcher(done);$('g4').onclick=()=>blitz(done);$('skip').onclick=()=>{br().hidden=true;done()}}
+function toss(done){let shots=6,made=0,pos=0,dir=1,zone=40,wind=0;
+card(`<h2>Windy toss</h2><p id=wind></p><div class=meterbar><i id=zone style="width:18%"></i><b id=ball>📄</b></div><p id=score>Land it in the green. The bin moves and wind pushes your throw.</p><button id=throw>Throw!</button>`);
+const set=()=>{zone=10+Math.random()*62;wind=Math.round(Math.random()*24-12);$('zone').style.left=zone+'%';$('wind').textContent=wind?`Wind ${wind>0?'➡️':'⬅️'} ${Math.abs(wind)}`:'No wind'};set();
+spin=setInterval(()=>{pos+=dir*(3+made*.6);if(pos>=92){pos=92;dir=-1}if(pos<=0){pos=0;dir=1}$('ball').style.left=pos+'%'},30);
+$('throw').onclick=()=>{const land=pos+4+wind,ok=land>zone&&land<zone+18;if(ok)made++;shots--;snd(ok?'cash':'tap');$('score').textContent=`${ok?'Swish!':'Missed.'} ${made} made, ${shots} left`;if(shots)set();else result(made*3,`You made ${made} of 6`,done)}}
+function catcher(done){let x=1,score=0,lives=3,ticks=0,items=[];
+card(`<h2>Ream catch</h2><p id=score></p><div id=field></div><div class=grid style="grid-template-columns:1fr 1fr"><button id=lf>⬅️</button><button id=rt>➡️</button></div>`);
+const draw_=()=>{let h='';for(let r=0;r<6;r++)for(let c=0;c<3;c++){const it=items.find(i=>i.r==r&&i.c==c);h+=`<span>${r==5&&c==x?'🛒':it?it.e:''}</span>`}$('field').innerHTML=h;$('score').textContent=`Catch 📦, dodge ☕. Score ${score}, lives ${lives}`};
+$('lf').onclick=()=>{x=Math.max(0,x-1);draw_()};$('rt').onclick=()=>{x=Math.min(2,x+1);draw_()};
+spin=setInterval(()=>{ticks++;items.forEach(i=>i.r++);items=items.filter(i=>{if(i.r<5||i.c!=x)return i.r<6;if(i.e=='📦'){score++;snd('beep')}else{lives--;snd('mad')}return false});
+if(ticks%2&&ticks<40)items.push({r:0,c:Math.random()*3|0,e:Math.random()<.65?'📦':'☕'});draw_();if(!lives||ticks>45)result(Math.min(15,score),`You caught ${score}`,done)},420);draw_()}
+function blitz(done){let q=0,right=0,left_=10;
+const ask_=()=>{clearInterval(spin);if(q==5)return result(right*3,`${right} of 5 correct`,done);q++;
+const[name,pct]=R([['supplies',15],['ink',10],['furniture',10]]),amt=20*(1+(Math.random()*9|0)),ans=amt*(100-pct)/100;
+card(`<h2>Price blitz ${q}/5</h2><p>A Select member buys $${amt} of ${name}. What do they pay?</p><p id=score></p><div class=grid style="grid-template-columns:1fr 1fr">${[ans,ans+2,ans-3,amt].sort(()=>Math.random()-.5).map((v,i)=>`<button id=a${i} data-v=${v}>${money(v)}</button>`).join('')}</div>`);
+for(let i=0;i<4;i++){const el=$('a'+i);el.onclick=()=>{const ok=el.textContent==money(ans);if(ok)right++;snd(ok?'cash':'mad');ask_()}}
+left_=10;$('score').textContent='10 seconds';spin=setInterval(()=>{if(--left_<=0)ask_();else $('score').textContent=left_+' seconds'},1000)};ask_()}
+</script>
+<script>
+// Per customer (same order as WHO): [question, answer, good?]
+const ASK=[
+[["What grade are you stocking up for?","Third. Twenty-eight kids who go through everything.",1],["Do you print a lot of worksheets?","Every week! The school copier is always broken.",1],["Why not have the school buy it?","Ha. With what budget?",0],["You like glue sticks, huh?","...They’re for children.",0]],
+[["What does your work-from-home setup look like?","A kitchen table and a printer that eats ink.",1],["What do you print for work?","Contracts and reports, more than you’d think.",1],["Bad back? Did you sit wrong?","Wow. Thanks.",0],["Don’t you have a real office?","It’s real to me.",0]],
+[["What’s the business you’re setting up?","A bakery! I need menus and flyers for opening day.",1],["How are you planning to get the word out?","Printed flyers, lots of them.",1],["Are you sure it’ll make money?","Excuse me?",0],["So, a lot of filing?","I guess?",0]],
+[["What’s the deadline you’re working toward?","Thesis, Friday. It has to be printed and bound.",1],["How long is the finished piece?","Ninety pages, three copies.",1],["Shouldn’t you have finished already?","Please don’t.",0],["Do you even use highlighters?","Yes. Obviously.",0]],
+[["What’s the project about?","Volcanoes. Due tomorrow, naturally.",1],["Does it need anything printed?","Just a couple of pictures.",1],["Did your kid forget until tonight?","I don’t want to talk about it.",0],["Isn’t this a bit much for school?","It’s a volcano.",0]],
+[["What kind of setup are you building?","A gaming corner. No printer, no paper, just screens.",1],["What matters most to you in a chair?","Comfort. I sit for hours.",1],["You must need to print something?","No. Truly.",0],["Still playing video games?","Still asking questions?",0]],
+[["How big is the team you’re buying for?","Twelve, and they print all day.",1],["What runs out fastest at the office?","Toner and paper, every single time.",1],["Do they steal all these pens?","That’s not funny anymore.",0],["Are you the assistant or something?","I’m the office manager.",0]],
+[["What are the photos for?","My grandkids! Twelve of them.",1],["Do you print pictures often?","Every holiday and birthday.",1],["Do you know you can just use a phone?","I like holding them, thank you.",0],["Need help understanding the ink?","I’ve been buying ink since before you were born.",0]]];
+// Small talk: how each temperament takes [item, weather, weekend, quick]
+const TALKS={rushed:[-6,-8,-12,18],chatty:[18,14,20,4],skeptic:[12,4,-8,14],budget:[14,8,6,10],analyst:[16,-4,-6,12],grumpy:[8,-6,-10,16]};
+const meterUp=d=>{C.int=Math.max(0,Math.min(100,C.int+d));$('int').value=C.int};
+function screen(list,back){const all=[...list,...(back?[['← Back',root]]:[]),['Just finish the sale',ring]];choices(all.map(([l,f])=>[l,f||(()=>{})]));
+[...$('opts').children].forEach((b,i)=>{if(i>=list.length)b.className='wide';if(all[i]&&!all[i][1]){b.disabled=true;b.style.opacity=.45}})}
+function init(){if(C.int!==undefined)return;C.done={};C.int=0;meterUp(30+C.trust-(C.upset?15:0))}
+function root(){init();const item=(k,label,fn)=>C.done[k]?[label+' ('+C.done[k]+')',null]:[label,fn];
+screen([['❓ Ask open-ended questions',askMenu],['💬 Small talk',talkMenu],item('pap','📄 Pitch the paper',paperMenu),item('sel','⭐ Pitch the Select',selectMenu)])}
+function react(d,line){say(line);meterUp(d);if(d<0){if(hit(d))return}else hit(3);root()}
+function askMenu(){screen(ASK[WHO.indexOf(C.w)].map(([q,a,g],i)=>C.done['q'+i]?[q,null]:[q,()=>{C.done['q'+i]=1;say(q,'me');if(g)C.known=true;react(g?20:-12,a)}]).sort(()=>Math.random()-.5),true)}
+function talkMenu(){const item=R(C.items)[1].toLowerCase(),v=TALKS[C.k];
+const L=[`Nice choice on the ${item}.`,"How’s the weather treating you out there?","Any fun plans this weekend?","Good to see you. I’ll have you out quick."];
+const list=L.map((l,i)=>C.done['t'+i]?[l,null]:[l,()=>{C.done['t'+i]=1;say(l,'me');const d=v[i];react(d,d>9?pick('tg',["Ha, thanks for asking.","That’s kind of you.","You’re easy to talk to."]):d>0?"Yeah, sure.":pick('tb',["Can we just ring this up?","Mm-hm.","I’m not really in the mood."]))}]);
+if(C.upset)list[1]=["Sorry about your wait earlier.",()=>{C.upset=false;say("Sorry about your wait earlier.",'me');react(22,"Thank you. I appreciate that.")}];
+screen(list,true)}
+function sell(what,style,line,q,price){say(line,'me');sold.offers++;
+if(what=='sel'&&C.member){C.done.sel='already a member';say("I’m already a Select member.");return root()}
+const need=what=='sel'?65:55,fit=(style==C.T.like?12:0)+(what=='pap'&&!C.w[3]?-100:0)+(what=='sel'&&!C.w[4]?-15:0)+(q==10&&C.w[3]<3?-15:0);
+if(C.int+fit>=need){C.done[what]='sold ✓';sold.sales++;snd('cash');say(pick('yes2',["Yes, add it.","You know, that works for me.","Sold."]));
+if(what=='sel'){C.sel=true;sold.sel++;reg();party('sel')}else{C.paper=[q,price];sold.reams+=q;reg()}hud();return root()}
+C.done[what]='lost';const early=C.int<45;meterUp(-10);say(early?"Whoa, you don’t even know what I need. No.":what=='pap'&&!C.w[3]?"I really have no use for paper.":"I’m going to pass on that.");if(!hit(early?-22:-9))root()}
+function selectMenu(){screen([['math',`Run the numbers: save ${money(save())} today`,`You’d save ${money(save())} today. Select is $49 for 12 months with a $50 print credit.`],['story','Connect it to their printing',"For what you’re working on, that $50 print credit could cover a real job."],['quick','Quick and simple ask',"Want Select? $49, $50 print credit, savings today."],['honest','Honest, no-pressure offer',"Only if it’s useful: 15% off supplies, 10% off ink, toner and furniture, $49 a year."]].map(([st,label,line])=>[label,()=>sell('sel',st,line)]),true)}
+function paperMenu(){const t=sub(),three=t>=100?[3,11.99]:[1,6.99],ten=t>=150?[10,39.99]:three;
+const o=[['quick','Quick add: one ream, $6.99',"Need a ream? $6.99.",1,6.99],['story','Tie it to their project: one ream',"So you don’t run out halfway, want a ream for $6.99?",1,6.99],
+['math',t>=100?'Deal: 3 reams for $11.99':'Value: a ream to go with that',t>=100?"You’re over $100, so 3 reams are $11.99.":"A ream is $6.99, cheaper than a second trip.",...three],
+['honest',t>=150?'Stock up: 10 reams for $39.99':'No pressure: need any paper?',t>=150?"You’re over $150, so a 10-ream box is $39.99, if you’ll use it.":"No pressure, but are you set on paper? Reams are $6.99.",...ten]];
+screen(o.map(([st,label,line,q,price])=>[label,()=>sell('pap',st,line,q,price)]),true)}
+menu=root;menuFix=()=>{};
+const freshNext=next;next=()=>{freshNext();$('int').value=30};
 </script>
 </body></html>
