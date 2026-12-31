@@ -45,6 +45,8 @@ button{font-size:13px}button:only-child{grid-column:1/-1}#log,#reg{font-size:12.
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#br .grid button{font-size:28px;margin:0;aspect-ratio:1}
 #opts button{font-size:15px}#field{display:grid;grid-template-columns:repeat(3,1fr);font-size:28px;border:3px solid var(--ink);border-radius:10px}#field span{height:38px}
 #opts .wide{grid-column:1/-1;text-align:center}meter{height:9px}
+#title{position:fixed;inset:0;background:linear-gradient(#e0243f,#6d0718);z-index:7;display:flex;padding:12px;overflow:auto}#title[hidden]{display:none}
+#title button{text-align:center;margin:0}#title #go{margin-top:12px;width:100%;font-size:20px}#title h1{margin:4px 0;color:#c8102e}button[aria-pressed=true]{background:var(--hi);border-width:4px}input{font:inherit;padding:6px;width:60%;border-radius:8px;border:2px solid #888}
 </style></head><body>
 <main>
 <header><span>Register Rush</span><span id="hud"></span><button id="music" style="margin:0 0 0 auto;padding:2px 8px">Music on</button><button id="mute" style="margin:0;padding:2px 8px">Sound on</button><span id="goals"></span></header>
@@ -53,7 +55,7 @@ button{font-size:13px}button:only-child{grid-column:1/-1}#log,#reg{font-size:12.
 <div class="status"><div id="who"></div><div style="font-size:12px">Patience</div><meter id="pat" min="0" max="100" low="35" high="65" optimum="100" value="100" aria-label="Customer patience"></meter><div style="font-size:12px">Buying mood</div><meter id="int" min="0" max="100" low="45" high="64" optimum="100" value="30" aria-label="Buying mood"></meter></div>
 <div id="opts"></div></div>
 <div id="end" hidden></div>
-<div id="fx" aria-live="polite"></div><div id="ev" hidden></div><div id="br" hidden></div>
+<div id="fx" aria-live="polite"></div><div id="ev" hidden></div><div id="br" hidden></div><div id="title" hidden></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),R=a=>a[Math.random()*a.length|0],money=n=>'$'+n.toFixed(2);
@@ -204,7 +206,7 @@ path(null,'M99 80 Q96 89 101 90',1.1);
 if(p>65){path('#8c2f3a','M89 95 Q100 110 111 95 Q100 98 89 95Z');path('#fff','M92 96 Q100 99 108 96 L106 99 Q100 101 94 99Z',0);oval('rgba(230,90,90,.35)',80,90,5,3,0);oval('rgba(230,90,90,.35)',120,90,5,3,0)}
 else path(null,p<35?'M90 101 Q100 91 110 101':'M91 98 Q100 100 109 98',2);
 if(p<35)path(null,'M130 50 q6 0 6 -6 M142 44 q0 6 6 6 M148 56 q-6 0 -6 6',2.2);
-at(1,0,0);box(grad(cy,H,'#c98b52','#7d4a24'),-3,cy,W+6,H-cy+3,2);box(grad(cy,cy+7,'#eec08a','#c98b52'),-3,cy,W+6,7,2);
+if(typeof costume=='function')costume(path,oval,box,g);at(1,0,0);box(grad(cy,H,'#c98b52','#7d4a24'),-3,cy,W+6,H-cy+3,2);box(grad(cy,cy+7,'#eec08a','#c98b52'),-3,cy,W+6,7,2);
 at(sc,cx-100*sc,cy-165*sc);
 C.items.slice(C.scanned).forEach((it,n)=>{const x=148+(n%2)*26,y=151-(n>>1)*17,c=it[0]=='ink'?'#444c70':it[0]=='furn'?'#c99a64':'#4a86d8';oval('rgba(0,0,0,.25)',x+12,y+18,13,3,0);box(c,x,y,23,18,3);box('#fff',x+4,y+5,15,8,1,.6);path(null,`M${x+7} ${y+9} h9`,1)});
 const hs=tall?H*.17/90:H*.34/90;at(hs,W*(tall?.8:.5)-58*hs,H*(tall?.59:1)-216*hs);
@@ -355,26 +357,28 @@ const ASK=[
 [["What are the photos for?","My grandkids! Twelve of them.",1],["Do you print pictures often?","Every holiday and birthday.",1],["Do you know you can just use a phone?","I like holding them, thank you.",0],["Need help understanding the ink?","I’ve been buying ink since before you were born.",0]]];
 // Small talk: how each temperament takes [item, weather, weekend, quick]
 const TALKS={rushed:[-6,-8,-12,18],chatty:[18,14,20,4],skeptic:[12,4,-8,14],budget:[14,8,6,10],analyst:[16,-4,-6,12],grumpy:[8,-6,-10,16]};
-const meterUp=d=>{C.int=Math.max(0,Math.min(100,C.int+d));$('int').value=C.int};
+let meterUp=d=>{C.int=Math.max(0,Math.min(100,C.int+d));$('int').value=C.int};
 function screen(list,back){const all=[...list,...(back?[['← Back',root]]:[]),['Just finish the sale',ring]];choices(all.map(([l,f])=>[l,f||(()=>{})]));
 [...$('opts').children].forEach((b,i)=>{if(i>=list.length)b.className='wide';if(all[i]&&!all[i][1]){b.disabled=true;b.style.opacity=.45}})}
 function init(){if(C.int!==undefined)return;C.done={};C.int=0;meterUp(30+C.trust-(C.upset?15:0))}
 function root(){init();const item=(k,label,fn)=>C.done[k]?[label+' ('+C.done[k]+')',null]:[label,fn];
 screen([['❓ Ask open-ended questions',askMenu],['💬 Small talk',talkMenu],item('pap','📄 Pitch the paper',paperMenu),item('sel','⭐ Pitch the Select',selectMenu)])}
 function react(d,line){say(line);meterUp(d);if(d<0){if(hit(d))return}else hit(3);root()}
-function askMenu(){screen(ASK[WHO.indexOf(C.w)].map(([q,a,g],i)=>C.done['q'+i]?[q,null]:[q,()=>{C.done['q'+i]=1;say(q,'me');if(g)C.known=true;react(g?20:-12,a)}]).sort(()=>Math.random()-.5),true)}
+function askMenu(){const set=ASK[WHO.indexOf(C.w)];C.qs=C.qs||[1,0].flatMap(g=>set.filter(q=>q[2]==g).sort(()=>Math.random()-.5).slice(0,2)).sort(()=>Math.random()-.5);
+screen(C.qs.map(([q,a,g],i)=>C.done['q'+i]?[q,null]:[q,()=>{C.done['q'+i]=1;say(q,'me');if(g)C.known=true;react(g?20:-12,a)}]),true)}
 function talkMenu(){const item=R(C.items)[1].toLowerCase(),v=TALKS[C.k];
-const L=[`Nice choice on the ${item}.`,"How’s the weather treating you out there?","Any fun plans this weekend?","Good to see you. I’ll have you out quick."];
-const list=L.map((l,i)=>C.done['t'+i]?[l,null]:[l,()=>{C.done['t'+i]=1;say(l,'me');const d=v[i];react(d,d>9?pick('tg',["Ha, thanks for asking.","That’s kind of you.","You’re easy to talk to."]):d>0?"Yeah, sure.":pick('tb',["Can we just ring this up?","Mm-hm.","I’m not really in the mood."]))}]);
+const S=SEASONS[season];C.L=C.L||[pick('s0',[`Nice choice on the ${item}.`,`I’ve been eyeing that ${item} myself.`,`Good pick, the ${item} goes fast.`,`That ${item} should do the trick.`]),pick('w'+season,S.weather),pick('p'+season,S.plans),pick('s3',["Good to see you. I’ll have you out quick.","I’ll keep this line moving for you.","Let’s get you on your way.","Quick scan and you’re free."])];const L=C.L;
+const list=L.map((l,i)=>C.done['t'+i]?[l,null]:[l,()=>{C.done['t'+i]=1;say(l,'me');const d=v[i];react(d,d>9?pick('tg',["Ha, thanks for asking.","That’s kind of you.","You’re easy to talk to.","Oh, don’t get me started. In a good way.","That made my day a little better.","You know, you’re all right.","Finally, a friendly face.","Ha! You’ve got that right."]):d>0?"Yeah, sure.":pick('tb',["Can we just ring this up?","Mm-hm.","I’m not really in the mood.","Sure. Anyway.","Is this going to take long?","I’d rather not get into it."]))}]);
 if(C.upset)list[1]=["Sorry about your wait earlier.",()=>{C.upset=false;say("Sorry about your wait earlier.",'me');react(22,"Thank you. I appreciate that.")}];
 screen(list,true)}
 function sell(what,style,line,q,price){say(line,'me');sold.offers++;
 if(what=='sel'&&C.member){C.done.sel='already a member';say("I’m already a Select member.");return root()}
-const need=what=='sel'?65:55,fit=(style==C.T.like?12:0)+(what=='pap'&&!C.w[3]?-100:0)+(what=='sel'&&!C.w[4]?-15:0)+(q==10&&C.w[3]<3?-15:0);
+const need=(what=='sel'?65:55)-(hero=='pro'?8:0),fit=(style==C.T.like?12:0)+(what=='pap'&&!C.w[3]?-100:0)+(what=='sel'&&!C.w[4]?-15:0)+(q==10&&C.w[3]<3?-15:0);
 if(C.int+fit>=need){C.done[what]='sold ✓';sold.sales++;snd('cash');say(pick('yes2',["Yes, add it.","You know, that works for me.","Sold."]));
 if(what=='sel'){C.sel=true;sold.sel++;reg();party('sel')}else{C.paper=[q,price];sold.reams+=q;reg()}hud();return root()}
 C.done[what]='lost';const early=C.int<45;meterUp(-10);say(early?"Whoa, you don’t even know what I need. No.":what=='pap'&&!C.w[3]?"I really have no use for paper.":"I’m going to pass on that.");if(!hit(early?-22:-9))root()}
-function selectMenu(){screen([['math',`Run the numbers: save ${money(save())} today`,`You’d save ${money(save())} today. Select is $49 for 12 months with a $50 print credit.`],['story','Connect it to their printing',"For what you’re working on, that $50 print credit could cover a real job."],['quick','Quick and simple ask',"Want Select? $49, $50 print credit, savings today."],['honest','Honest, no-pressure offer',"Only if it’s useful: 15% off supplies, 10% off ink, toner and furniture, $49 a year."]].map(([st,label,line])=>[label,()=>sell('sel',st,line)]),true)}
+function selectMenu(){const v=(k,a)=>pick(k+'x',a);
+screen([['math',`Run the numbers: save ${money(save())} today`,v('m',[`You’d save ${money(save())} today. Select is $49 for 12 months with a $50 print credit.`,`Right now it’s ${money(save())} off, and $50 to spend in print.`,`$49 gets you $50 in print credit, and ${money(save())} off this basket.`])],['story','Connect it to their printing',v('s',["For what you’re working on, that $50 print credit could cover a real job.","When this needs printing, you’d already have $50 waiting.","Picture your project printed, with $50 of it covered."])],['quick','Quick and simple ask',v('q',["Want Select? $49, $50 print credit, savings today.","Add Select today? Takes money off right now.","Quick yes or no: Select for $49?"])],['honest','Honest, no-pressure offer',v('h',["Only if it’s useful: 15% off supplies, 10% off ink, toner and furniture, $49 a year.","If you don’t print or shop here again, skip it. If you do, it’s worth a look.","Here’s the whole thing, no spin: $49, $50 print credit, discounts for a year."])]].map(([st,label,line])=>[label,()=>sell('sel',st,line)]),true)}
 function paperMenu(){const t=sub(),three=t>=100?[3,11.99]:[1,6.99],ten=t>=150?[10,39.99]:three;
 const o=[['quick','Quick add: one ream, $6.99',"Need a ream? $6.99.",1,6.99],['story','Tie it to their project: one ream',"So you don’t run out halfway, want a ream for $6.99?",1,6.99],
 ['math',t>=100?'Deal: 3 reams for $11.99':'Value: a ream to go with that',t>=100?"You’re over $100, so 3 reams are $11.99.":"A ream is $6.99, cheaper than a second trip.",...three],
@@ -382,5 +386,41 @@ const o=[['quick','Quick add: one ream, $6.99',"Need a ream? $6.99.",1,6.99],['s
 screen(o.map(([st,label,line,q,price])=>[label,()=>sell('pap',st,line,q,price)]),true)}
 menu=root;menuFix=()=>{};
 const freshNext=next;next=()=>{freshNext();$('int').value=30};
+</script>
+<script>
+WHO.push(["a wedding planner","Three weddings this month. Programs, signs, seating charts.",["supply:Cardstock:13.99","ink:Color ink 2pk:74.99","supply:Ribbon:8.49","furn:Folding table:64.99"],3,true],
+["a realtor","Open house Sunday. I need flyers that don’t look sad.",["supply:Sign holders:22.99","ink:Toner:84.99","supply:Lockbox tags:7.99"],2,true],
+["a volunteer organizer","We’re running a food drive. Every penny counts.",["supply:Clipboards:11.99","supply:Markers:7.49","supply:Poster board:8.99","supply:Tape:14.49"],2,true],
+["a night-shift nurse","I just need a few things before I sleep for ten hours.",["supply:Gel pens:12.99","supply:Planner:19.99","supply:Badge reel:6.99"],0,false]);
+ASK.push([["What’s on your wedding calendar?","Three this month, all needing printed programs.",1],["How many guests are you printing for?","Around two hundred each.",1],["Isn’t planning mostly just parties?","Mostly? No.",0],["Ever been married yourself?","That’s a bit personal.",0]],
+[["How do you get people to the open house?","Flyers and signs. Stacks of them.",1],["How often do you list a new home?","Every couple of weeks.",1],["Is anyone even buying right now?","Thanks for the pep talk.",0],["Why are your old flyers sad?","I don’t want to relive it.",0]],
+[["Tell me about the food drive.","Two weeks, five drop-off spots, lots of sign-up sheets.",1],["How are you spreading the word?","Flyers at every church and school.",1],["Do those things actually work?","We fed 300 families last year.",0],["Can’t you just do it online?","Not everyone is online.",0]],
+[["What do you use the planner for?","Keeping my shifts straight. Nothing to print.",1],["What would make your shift easier?","Pens that don’t vanish.",1],["You look exhausted, you okay?","Wow. Twelve hours will do that.",0],["Want to hear about printing?","I want to hear about my bed.",0]]);
+const more=[[["What runs out first in your classroom?","Markers, paper, patience.",1],["Is teaching really that hard?","Would you like to try it?",0]],[["What would make your desk day easier?","A chair that works and ink that lasts.",1],["Do you actually work at home?","I actually do.",0]]];
+more.forEach((m,i)=>ASK[i].push(...m));
+const SEASONS={fall:{icon:'🎃',greet:["Happy Halloween!","Like the costume?","Trick or treat!"],weather:["Loving this crisp fall air?","Leaves are everywhere out there, huh?","Sweater weather finally showed up, didn’t it?","Windy one today, hang on to your hat."],plans:["Big costume plans for Halloween?","Carving any pumpkins this year?","Handing out candy or hiding from it?","Hitting any haunted houses?"]},
+winter:{icon:'🎄',greet:["Happy holidays!","Feeling festive today.","Is it cold in here or is it me?"],weather:["Cold enough for you out there?","Roads treating you okay?","Think we’ll get snow?","Did you thaw out yet?"],plans:["Got your holiday shopping done?","Hosting or traveling for the holidays?","Any big New Year’s plans?","Sending out holiday cards this year?"]},
+spring:{icon:'☔',greet:["It is pouring out there.","My socks are soaked.","April showers, huh?"],weather:["Stay dry on the way in?","That rain isn’t quitting, is it?","At least the flowers are happy, right?","Did you swim over here?"],plans:["Any spring cleaning on the list?","Planting a garden this year?","Got a graduation coming up?","Rainy weekend plans?"]},
+summer:{icon:'🏖️',greet:["Straight from the beach!","It is SO hot.","Do you have the AC on high?"],weather:["Hot enough for you?","Beach day out there, huh?","Staying cool today?","Did you remember sunscreen?"],plans:["Any vacation plans?","Back-to-school prep already?","Cookout this weekend?","Hitting the lake or the pool?"]}};
+let season='fall',hero='closer',me='Alex';
+const HEROES={closer:['💼 The Closer','Buying mood fills faster'],chatty:['💬 The Chatterbox','Patience fills much faster'],pro:['🧠 The Product Pro','Pitches land more easily'],cool:['🧊 The Cool Head','Customers lose patience slower']};
+const baseMeter=meterUp;meterUp=d=>baseMeter(hero=='closer'&&d>0?Math.round(d*1.35):d);
+const baseHit=hit;hit=d=>{if(hero=='chatty'&&d>0)d*=3;if(hero=='cool'&&d<0)d=Math.round(d*.65);return baseHit(d)};
+function costume(path,oval,box,g){const v=C.fit,txt=(t,x,y,z)=>{g.font=z+'px serif';g.textAlign='center';g.fillText(t,x,y)};
+if(season=='fall'){if(v==0){path('#2d2140','M62 54 L104 4 L138 54Z');box('#e8902a',76,42,50,7);box('#2d2140',54,50,92,8,4)}else if(v==1){oval('#ef8a1f',100,142,42,33);path(null,'M82 114Q68 142 82 170M118 114Q132 142 118 170M100 112V172');path('#ffd23f','M82 132l8 -10 8 10z M104 132l8 -10 8 10z M80 148q20 16 40 0l-10 4 -10 -3 -10 4z');box('#3e8a3a',94,38,12,14)}else{path('#8a0f24','M76 112L46 92L54 170L74 170Z M124 112L154 92L146 170L126 170Z');path('#fff','M91 98l4 8 3-7z M102 99l3 7 4-8z',.8)}}
+if(season=='winter'){if(v==0){path('#c8102e','M70 58Q86 12 128 26L144 62L128 54Z');box('#fff',68,52,64,11,5);oval('#fff',144,64,8,8)}else if(v==1){path(null,'M82 48L66 18M74 32L60 34M70 24L74 12M118 48L134 18M126 32L140 34M130 24L126 12',5);oval('#e02030',100,87,6,5)}else{box('#1f6b3a',66,112,68,60,8);txt('❄️',82,134,14);txt('🎄',101,155,26);txt('❄️',120,134,14)}}
+if(season=='summer'){if(v==0){oval('#e8c982',100,52,52,11);oval('#e8c982',100,44,28,15);box('#222',77,71,21,14,6);box('#222',102,71,21,14,6);path(null,'M98 76h4')}else if(v==1){box('rgba(80,200,255,.55)',74,68,52,22,9);path(null,'M128 82Q142 80 140 46',5);oval('#ff7aa8',100,152,50,16);oval('#e9e4d4',100,148,30,7)}else{box('#18a5a0',68,114,64,58,8);for(const[x,y]of[[80,130],[118,140],[88,156],[112,162]])txt('🌺',x,y,13);for(let x=80;x<=120;x+=8)oval(x%16?'#ff5c8a':'#ffd23f',x,112+Math.sin((x-80)/13)*11,5,5,.7)}}
+if(season=='spring'){if(v==0){path(null,'M142 130L142 40',4);path('#2f6fdb','M96 42Q142 -10 192 42Q180 34 168 42Q156 34 142 42Q128 34 116 42Q106 34 96 42Z')}else if(v==1){path('#f4cf2a','M66 112Q52 36 100 36Q148 36 134 112L126 106Q138 50 100 48Q62 50 74 106Z');box('#f4cf2a',68,114,22,58);box('#f4cf2a',110,114,22,58)}else{oval('#3a8f5a',100,52,40,9);oval('#3a8f5a',100,44,26,14);box('#8fc7ea',72,118,12,40,5,.8)}txt('💧',38,60,11);txt('💧',166,100,11);txt('💧',52,118,9)}}
+const seasonNext=next;next=()=>{seasonNext();C.fit=Math.random()*3|0;if(hero=='chatty')C.pat=Math.min(100,C.pat+8);mood();say(pick('g'+season,SEASONS[season].greet));$('who').textContent=`${SEASONS[season].icon} ${me}’s register`};
+function title(){const o=$('title');o.hidden=false;
+const opts=(k,list,cur)=>`<div class=grid data-k=${k} style="grid-template-columns:1fr 1fr">${list.map(([id,a,b])=>`<button id=${k}_${id} aria-pressed=${id==cur}>${a}${b?`<br><small>${b}</small>`:''}</button>`).join('')}</div>`;
+const seasons=[['fall','🎃 Fall'],['winter','🎄 Winter'],['spring','☔ Spring'],['summer','🏖️ Summer']];
+o.innerHTML=`<div class=card><h1>Register Rush</h1><p><label>Your name <input id=name maxlength=14></label></p><p>Pick your associate</p>${opts('h',Object.entries(HEROES).map(([id,v])=>[id,...v]),hero)}<p>Pick a season</p>${opts('s',seasons,season)}<button id=go>Start my shift</button></div>`;
+$('name').value=me;const press=(k,ids,id)=>ids.forEach(x=>$(k+'_'+x).setAttribute&&$(k+'_'+x).setAttribute('aria-pressed',x==id));
+Object.keys(HEROES).forEach(id=>$('h_'+id).onclick=()=>{hero=id;press('h',Object.keys(HEROES),id)});
+seasons.forEach(([id])=>$('s_'+id).onclick=()=>{season=id;press('s',Object.keys(SEASONS),id)});
+$('go').onclick=()=>{me=($('name').value||'').trim().slice(0,14)||'Alex';o.hidden=true;$('end').hidden=true;n=0;sold={sel:0,reams:0,offers:0,sales:0,rev:0};C.done={};next()}}
+const seasonFinish=finish;finish=f=>{seasonFinish(f);setTimeout(()=>{const b=document.createElement('button');b.textContent='Change character or season';b.onclick=title;$('end').firstElementChild&&$('end').firstElementChild.append(b)},f?1500:400)};
+C.fit=0;title();
 </script>
 </body></html>
