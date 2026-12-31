@@ -884,7 +884,7 @@ title();
 <script>
 // Characters, four stats, coworkers, stories, album, training
 const SN={F:'Friendliness',C:'Charisma',E:'Empathy',K:'Knowledge'},KEYS=Object.keys(SN);
-const BN={F:'Comfort',C:'Excitement',E:'Connection',K:'Trust'},ready=()=>Math.round(KEYS.reduce((t,k)=>t+C.m[k]*(need().includes(k)?2:1),0)/6),goalFor=sel=>(sel?52:40)+rank()*2-(C.T.like&&sel==='like'?8:0);
+const BN={F:'Comfort',C:'Excitement',E:'Connection',K:'Trust'},ready=()=>Math.round(KEYS.reduce((t,k)=>t+C.m[k]*(need().includes(k)?2:1),0)/6),goalFor=sel=>(sel?52:40)+rank()*3-(C.T.like&&sel==='like'?8:0);
 const DESC={F:'How warm and welcoming you are. Fills Comfort faster, and good moments restore more Patience.',C:'Your spark and sales-floor energy. Fills Excitement faster and softens drops in it.',E:'How well you read people. Fills Connection faster, and mistakes cost less Patience.',K:'How well you know the products and Select. Fills Trust faster and softens drops in it.'};
 const stat=k=>(CR.s||{})[k]||8,clampStat=x=>Math.min(20,x);
 let src='',buff={},co='Jules',saved=false,mo=2;
@@ -952,5 +952,63 @@ const sTitle=title;title=()=>{sTitle();const c=$('title').firstElementChild,go=$
 {const h=c.querySelector('[data-k=h]');h.previousElementSibling.remove();h.remove()}
 c.insertAdjacentHTML('beforeend','<button id=al>Collection album</button> <button id=sw>Switch character</button>');$('al').onclick=album;$('sw').onclick=chars;const show=()=>points(c,show);show()};
 chars();
+</script>
+<script>
+// Approach-based conversations: F warm, C upbeat, E listening, K facts
+TIPS[0]='Every answer takes an approach: warm, upbeat, listening or factual. Read the customer to see what will land.';
+const POOL={
+q:{F:['Is this a fun one for you, or more of a chore?','Who’s this all for, if you don’t mind?','Has it been treating you all right so far?','Anyone pitching in to help you?','How are you holding up with it all?'],
+C:['What’s the big moment you’re looking forward to?','How great do you want this to look?','What would make this a total win?','Got any big plans once it’s done?','Want to make this one stand out?'],
+E:['What’s the part that’s worrying you most?','What would take something off your plate?','What’s gone wrong with it before?','When do you need it all ready?','What matters most to you here?'],
+K:['About how many pages will you print?','Do you print at home or somewhere else?','How often do you restock these?','Is there a budget you’re working to?','Color or black and white, mostly?']},
+c:{F:['It’s good to have you in today.','Take your time, there’s no hurry here.','You picked some good ones.','I hope the rest of your day is easy.','I’ll bag these carefully for you.'],
+C:['Ooh, this looks like the start of something!','I love a cart with a mission.','You’re going to crush this.','Okay, this is the best basket I’ve seen today!','Big things happening, I can tell!'],
+E:['Sounds like you’ve got a lot on your plate.','That’s a lot to juggle at once.','You’ve clearly put thought into this.','Some weeks ask a lot of us.','It makes sense to want this done right.'],
+K:['Heads up, these hold up well with heavy use.','Fun fact: we can print same day here.','That one’s our most reliable brand.','Keep the receipt, returns are simple with it.','Those come in bigger packs if you need them.']}};
+const YES={F:['That’s nice of you. Thanks.','Aw, thank you.','You’re easy to talk to.'],C:['Ha! I like the energy.','Right? I’m a little excited.','Okay, you’ve got me smiling.'],E:['Yes. Thanks for asking.','Honestly, that’s exactly it.','You get it.'],K:['Good to know.','That’s useful, actually.','Huh, I didn’t know that.']};
+const NO={F:'Sure. Can we keep it moving?',C:'That’s a bit much for me today.',E:'I’d rather not get into all that.',K:'You lost me at the details.'};
+const CLUE={F:'(They keep checking the time. Chit-chat may grate.)',C:'(They look worn thin. Big energy may not land.)',E:'(They’re a bit guarded. Probing may feel nosy.)',K:'(Numbers make their eyes glaze.)'};
+const BISCUIT={F:['I’m so sorry. I hope he’s home soon.','Thank you. I barely slept.'],C:['Let’s make these posters really pop!','It’s not that kind of poster.'],E:['Where was Biscuit last seen?','By the back gate, near the creek.'],K:['Waterproof stock would survive the rain.','I hadn’t thought of that.']};
+const hate=()=>KEYS.filter(k=>!need().includes(k))[((C.sp?C.sp.id:WHO.indexOf(C.w))+KEYS.length)%2];
+const convo=()=>C.convo||CONVO[WHO.indexOf(C.w)];
+function setup(){if(C.deck)return;C.deck={};C.turn={};C.rep={};C.heard=null;say(CLUE[hate()],'sys')}
+// next line for one approach in one mode; never runs out
+function draw1(m,a){const key=m+a;if(!C.deck[key]){let own=[];
+ if(a==(m=='q'?'E':'F'))for(const r of convo()[m])for(let i=0;i<r.length;i+=3)if(r[i+2])own.push([r[i],r[i+1]]);
+ if(m=='c'&&a in BISCUIT&&/Biscuit/.test(convo().intro))own.unshift(BISCUIT[a]);
+ C.deck[key]=[...own,...shuf(POOL[m][a]).map(l=>[l])]}
+ if(!C.deck[key].length)C.deck[key]=shuf(POOL[m][a]).map(l=>[l]);return C.deck[key][0]}
+function answer2(m,a,line,reply){C.deck[m+a].shift();say(line,'me');
+ const liked=need().includes(a),bad=a==hate(),s=stat(a),was=ready();C.rep[a]=C.last==a?(C.rep[a]||0)+1:0;C.last=a;
+ let v=liked?18:bad?-14:10;if(bad&&s>=14)v=6;else if(!liked&&s<=9&&Math.random()<.3)v=-7;
+ if(v>0)v*=1.4*(1+(s-8)*.1)*(1-rank()*.04)*Math.max(.4,1-C.rep[a]*.25);
+ if(C.sp)v*=v>0?C.sp.gain:C.sp.loss;add(a,v);const note=[BN[a]+(v>0?' ▲':' ▼')];
+ if(v>0&&liked){const o=need().replace(a,'');add(o,6);note.push(BN[o]+' ▲')}
+ if(v<0){cost('Answers that didn’t suit the customer');say(NO[a])}else{say(reply||R(YES[a]));if(a=='E'){C.known=true;C.heard=C.heard||need()[0]}}
+ const d=ready()-was;say(note.join('  ')+`  (Readiness ${d>0?'+':''}${d}%)`,'sys');bars();
+ if(v<0){if(hit(-12))return}
+// question limit: its own clock, never counted as a mistake
+const free=(C.k=='rushed'||C.k=='grumpy'?6:8)-Math.floor(rank()/2);if(s>=14&&v>0)say('Your '+SN[a]+' made that one breeze by. No time used.','sys');else C.asks=(C.asks||0)+1;
+if(C.asks==free)say('(They’re glancing at the door. Wrap it up soon.)','sys');
+if(C.asks>free){C.pat=Math.max(0,C.pat-3-Math.floor(rank()/2));mood();if(C.pat<=0){hit(-1);return}}
+talk2(m)}
+function talk2(m){setup();const list=shuf(KEYS).map(a=>{const[line,reply]=draw1(m,a);return[line,()=>answer2(m,a,line,reply)]});
+ if(C.upset)list[0]=['Sorry about your wait earlier.',()=>{C.upset=false;say('Sorry about your wait earlier.','me');say('Thank you. I appreciate that.');hit(12);talk2(m)}];
+ screen(list,true)}
+askMenu=()=>talk2('q');talkMenu=()=>talk2('c');
+// Pitches: one objection, one chance to answer it
+const OBJECT={F:['I don’t know you well enough to sign up for things.',['No pressure at all. I’m glad to just ring you up if it isn’t for you.','It’s a great deal, you’ll love it!','What’s holding you back?','It’s $49 for twelve months.']],
+C:['Eh. I can’t picture myself bothering with it.',['That’s okay, lots of folks feel that way.','Picture your next project printed, with $50 of it already covered.','When do you usually print?','The discount is 15% on supplies.']],
+E:['It feels like you’re just reading me the script.',['Sorry, I hope your day gets easier.','But it’s honestly so good!','Fair. Forget the pitch. Would it solve anything for what you told me?','I can repeat the terms if that helps.']],
+K:['I’ve been burned by fine print before.',['I’d never steer you wrong, promise.','Trust me, you won’t regret it!','What happened last time?','Here it is plainly: $49, one year, $50 print credit, 10 to 15% off.']]};
+function close2(what,q,price){C.done[what]='sold';sold.sales++;snd('cash');say(C.sp?C.sp.yes:'All right, add it.');if(what=='sel'){C.sel=true;sold.sel++;reg();party('sel')}else{C.paper=[q,price];sold.reams+=q;reg()}hud();root()}
+function fail(what,why){C.done[what]='lost';cost(why);say(C.sp?C.sp.no:'I’m going to pass.');KEYS.forEach(k=>add(k,-4));bars();if(!hit(-16))root()}
+sell=(what,style,line,q,price)=>{setup();say(line,'me');sold.offers++;src='';const sel=what=='sel';
+ if(sel&&(day=='outage'||C.member)){C.done.sel='no';say(C.member?'I’m already a Select member.':'System’s down, no signups today.');return root()}
+ if(!sel&&!C.w[3])return fail(what,'Paper pitched to someone who never prints');
+ const goal=goalFor(sel)-(style==C.T.like?6:0)-(C.heard?5:0);if(ready()>=goal)return close2(what,q,price);
+ const worry=need()[0],[text,lines]=OBJECT[worry];say(text);
+ screen(shuf(KEYS.map((a,i)=>[lines[i],()=>{say(lines[i],'me');const ok=a==worry&&ready()>=goal-18+Math.max(0,12-stat(a));ok?close2(what,q,price):fail(what,a==worry?'Right answer, but Readiness was too low':'Missed the real objection')}])))};
+const sSelect=selectMenu;selectMenu=()=>{setup();if(!C.heard||C.sp)return sSelect();screen([['Tie Select to what they told you',()=>sell('sel',C.T.like,'From what you’ve told me, the $50 print credit could cover part of this.')],['Run the numbers',()=>sell('sel','math',`You’d save ${money(save())} today, and it’s $49 a year.`)],['Quick and simple ask',()=>sell('sel','quick','Want to add Select today?')],['Honest, no-pressure offer',()=>sell('sel','honest','Only if it’s useful to you: want to hear about Select?')]],true)};
 </script>
 </body></html>
