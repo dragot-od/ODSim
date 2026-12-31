@@ -1171,7 +1171,7 @@ function intro(){const id=++cutId;stage.style.display='flex';
 function shout(){if(muted)return;[262,330,392,523].forEach(f=>note(f,2,.04,'sawtooth'));try{const u=new SpeechSynthesisUtterance('It’s Deepoooo Tiiiime!');u.rate=.6;u.pitch=1.4;speechSynthesis.speak(u)}catch(e){}}
 function montage(id,close){const g=stage.firstChild.getContext('2d'),crew=[0,1,2,3].map(i=>({skin:i,hair:(i*2)%6,style:i,face:i%3})),shirts=['#c8102e','#2f6fdb','#2c9c5a','#7a4bb5'];let t0,sung=false;
  const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);g.lineWidth=2;g.strokeStyle='#1d1426';g.strokeRect(x,y,w,h)},
- text=(m,x,y,z,c='#fff')=>{g.font=`900 ${z}px Nunito,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=z/5;g.strokeStyle='#1d1426';g.strokeText(m,x,y);g.fillStyle=c;g.fillText(m,x,y)},
+ text=(m,x,y,z,c='#fff')=>{g.font=`900 ${z}px Nunito,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=z/5;g.lineJoin='round';g.strokeStyle='#1d1426';g.strokeText(m,x,y);g.fillStyle=c;g.fillText(m,x,y)},
  who=(i,x,y,z,walk)=>avatar(g,x,y,z,walk,crew[i],shirts[i],''),
  ream=(x,y)=>{box('#d8a96c',x,y,54,30);text('PAPER',x+27,y+15,11)};
  const frame=now=>{if(id!=cutId)return;const t=(now-(t0=t0||now))/1000;g.setTransform(2,0,0,2,0,0);
