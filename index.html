@@ -31,14 +31,21 @@ button{font-size:13px}button:only-child{grid-column:1/-1}#log,#reg{font-size:12.
 #end{position:fixed;inset:0;background:#000c;z-index:5;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px;display:flex}#end[hidden]{display:none}
 .card{margin:auto;width:min(440px,100%);background:var(--panel);border-radius:16px;border-top:10px solid #c8102e;padding:14px 18px;text-align:center}.card .row{border-bottom:1px dashed #8886;text-align:left}.card svg{width:100%;border-radius:8px}.card h2{margin:4px 0 8px}.card button{text-align:center}.stars{font-size:36px;color:#e8a915;margin:0}
 .steam{animation:puff .7s ease-in-out infinite alternate}@keyframes puff{to{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.steam{animation:none}}
+#goals{width:100%;font-size:13px}#fx{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#fx div{position:absolute}#fx .fly{top:28%;left:50%;width:min(320px,85%);transform:translateX(-50%);animation:fly 2.2s ease-in-out forwards}#fx svg{width:100%;filter:drop-shadow(0 8px 8px #0008)}
+#fx .bit{top:-20px;width:10px;height:16px;animation:fall 2s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@keyframes fly{0%{transform:translateX(-160vw) rotate(-20deg)}22%,75%{transform:translateX(-50%) rotate(0)}100%{transform:translateX(120vw) rotate(20deg)}}
+@media(prefers-reduced-motion:reduce){#fx .fly{animation:none}#fx .bit{display:none}}
+#ev{position:fixed;inset:0;background:#000a;z-index:6;display:flex;padding:12px}#ev[hidden]{display:none}
 </style></head><body>
 <main>
-<header><span>Register Rush</span><span id="hud"></span><button id="music" style="margin:0 0 0 auto;padding:2px 8px">Music on</button><button id="mute" style="margin:0;padding:2px 8px">Sound on</button></header>
+<header><span>Register Rush</span><span id="hud"></span><button id="music" style="margin:0 0 0 auto;padding:2px 8px">Music on</button><button id="mute" style="margin:0;padding:2px 8px">Sound on</button><span id="goals"></span></header>
 <div id="stage"><canvas id="c" aria-label="Customer at the register"></canvas>
 <div id="log" aria-live="polite"></div><div class="screen"><div id="reg"></div></div>
 <div class="status"><div id="who"></div><meter id="pat" min="0" max="100" low="35" high="65" optimum="100" value="100" aria-label="Customer patience"></meter></div>
 <div id="opts"></div></div>
 <div id="end" hidden></div>
+<div id="fx" aria-live="polite"></div><div id="ev" hidden></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),R=a=>a[Math.random()*a.length|0],money=n=>'$'+n.toFixed(2);
@@ -143,10 +150,10 @@ const O=pick('pob',POBJ);say(O[0]);
 choices([[O[1],1],[O[2],2],[O[3],3]].sort(()=>Math.random()-.5).map(([l,n])=>[l,()=>{say(l,'me');if(n==3){if(!hit(-22))decline()}else if(Math.random()*60+C.trust+(n==2?18:8)>55)win();else{if(n==1){C.trust+=8;hit(4)}else if(hit(-8))return;decline()}}]))}
 function ring(){snd('door');say("Your total is "+money(C.total)+". Have a good one!",'me');say(C.pat>60?"Thanks, you too!":"Yeah. Bye.");sold.rev+=C.total;n++;hud();choices([[n<SHIFT?'Call next customer':'Clock out',next]])}
 function end(){$('who').textContent='Shift complete';$('log').innerHTML='';say('You made it to 6:00. The doors are locked.','sys');finish(false)}
-function finish(fired){const pts=sold.sel*5+sold.reams;let best=0;try{best=+localStorage.rr||0;if(pts>best)localStorage.rr=pts}catch(e){}
+function finish(fired){const pts=sold.sel*5+sold.reams+bonus();let best=0;try{best=+localStorage.rr||0;if(pts>best)localStorage.rr=pts}catch(e){}
 $('opts').innerHTML='';
 const rank=fired?'Career status: under review':pts>=70?'District legend':pts>=40?'Top seller':pts>=20?'Solid associate':'Very polite beeper';
-const rows=[['Customers rung up',n+' of '+SHIFT],['Select memberships',sold.sel],['Reams of paper',sold.reams],['Add-ons sold / offered',sold.sales+' / '+sold.offers],['Rung up',money(sold.rev)],['Score',pts],['Best score',Math.max(best,pts)]].map(([a,b])=>`<div class=row><span>${a}</span><b>${b}</b></div>`).join('');
+const rows=[['Customers rung up',n+' of '+SHIFT],['Select memberships',sold.sel],['Reams of paper',sold.reams],['Add-ons sold / offered',sold.sales+' / '+sold.offers],['Rung up',money(sold.rev)],['Score',pts],['Best score',Math.max(best,pts)]].map(([a,b])=>`<div class=row><span>${a}</span><b>${b}</b></div>`).join('')+goalRows();
 setTimeout(()=>{const o=$('end');o.hidden=false;o.innerHTML=`<div class=card><h2>${fired?'“My office. Now.”':'Shift complete!'}</h2>${fired?SCENE:'<p class=stars>'+'★'.repeat(pts>=70?5:pts>=40?4:pts>=20?3:pts>=8?2:1)+'</p>'}<p>${fired?'You pushed one customer too far.':'The doors are locked and your feet hurt.'}</p>${rows}<h3>${rank}</h3><button id=again>Start a new shift</button></div>`;
 $('again').onclick=()=>{o.hidden=true;n=0;sold={sel:0,reams:0,offers:0,sales:0,rev:0};next()};snd(fired?'mgr':'cash')},fired?1400:300)}
 const SCENE=`<svg viewBox="0 0 320 180" role="img" aria-label="An angry manager pointing you to the office while you sweat" stroke="#2b2230" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
@@ -202,4 +209,32 @@ for(let n=0;n<4;n++)box('#f1c7a0',62-n*2,168+n*10,26,10,5);box('#f1c7a0',42,166,
 addEventListener('resize',()=>draw());
 $('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'Sound off':'Sound on'};
 next();
-</script></body></html>
+</script><script>
+let goals=[],streak=0,best3=0,combo=0,fxTimer;
+const GOALS=[()=>{const x=3+(Math.random()*3|0);return[`Sell ${x} Selects`,()=>sold.sel,x]},()=>{const x=R([12,18,24]);return[`Move ${x} reams`,()=>sold.reams,x]},()=>['3 add-on customers in a row',()=>best3,3],()=>['2 customers buy Select and paper',()=>combo,2],()=>{const x=R([1500,2000]);return[`Ring up $${x}`,()=>sold.rev|0,x]},()=>['Make 12 add-on sales',()=>sold.sales,12]];
+const bonus=()=>goals.filter(g=>g[1]()>=g[2]).length*10;
+const goalRows=()=>goals.map(g=>`<div class=row><span>${g[1]()>=g[2]?'✅':'❌'} ${g[0]}</span><b>${g[1]()>=g[2]?'+10':'0'}</b></div>`).join('');
+const baseHud=hud;hud=()=>{baseHud();$('goals').textContent='Goals: '+goals.map(g=>`${g[1]()>=g[2]?'✅ ':''}${g[0]} (${Math.min(g[1](),g[2])}/${g[2]})`).join(' | ')};
+function newShift(){goals=[...GOALS].sort(()=>Math.random()-.5).slice(0,3).map(f=>f());streak=best3=combo=0}
+function party(kind,q){const colors=['#c8102e','#f2c94c','#2f6fdb','#2c9c5a'];let art;
+if(kind=='sel')art=`<svg viewBox="0 0 300 180"><rect x="6" y="6" width="288" height="168" rx="18" fill="#c8102e" stroke="#f2c94c" stroke-width="8"/><text x="150" y="82" font-size="52" font-weight="800" text-anchor="middle" fill="#fff">SELECT</text><text x="150" y="128" font-size="26" text-anchor="middle" fill="#f2c94c">★ New member! ★</text></svg>`;
+else{const ream=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 14L18 0H118L100 14Z" fill="#fff"/><path d="M100 14L118 0V34L100 48Z" fill="#c9ced8"/><rect width="100" height="34" y="14" fill="#2f6fdb"/><text x="50" y="37" font-size="15" text-anchor="middle" fill="#fff">PAPER</text></g>`;
+art=`<svg viewBox="0 0 300 180" stroke="#2b2230" stroke-width="1">${q==1?ream(90,70):q==3?ream(90,100)+ream(90,66)+ream(90,32):'<path d="M40 50L80 20H270L230 50Z" fill="#d8a96c"/><path d="M230 50L270 20V125L230 160Z" fill="#9c6c38"/><rect x="40" y="50" width="190" height="110" fill="#c28d52"/><text x="135" y="100" font-size="30" text-anchor="middle" fill="#2b2230">10 REAMS</text><text x="135" y="135" font-size="18" text-anchor="middle">CASE OF PAPER</text>'}<text x="150" y="178" font-size="18" text-anchor="middle" fill="#fff">+${q} ream${q>1?'s':''}!</text></svg>`}
+let bits='';for(let i=0;i<(kind=='sel'?60:24);i++)bits+=`<div class=bit style="left:${Math.random()*100}%;background:${R(colors)};animation-delay:${Math.random()*.6}s"></div>`;
+$('fx').innerHTML=bits+`<div class=fly>${art}</div>`;clearTimeout(fxTimer);fxTimer=setTimeout(()=>$('fx').innerHTML='',2800)}
+const baseJoin=join;join=()=>{baseJoin();hud();party('sel')};
+const baseReg=reg;reg=()=>{baseReg();if(C.paper&&!C.cheered){C.cheered=true;party('paper',C.paper[0])}};
+const baseRing=ring;ring=()=>{if(C.sel||C.paper)streak++;else streak=0;best3=Math.max(best3,streak);if(C.sel&&C.paper)combo++;baseRing()};
+const EVENTS=[["The line is backing up to the pens aisle.",["Call for backup",0,-3,"Help arrives. The next customer saw the wait."],["Power through it",-12,4,"You’re fast, but the next customer is antsy."]],
+["The receipt printer jams with a horrible crunch.",["Fix it carefully",-8,0,"Fixed. It took a minute."],["Smack it",-18,0,"It works now, but everyone stared."]],
+["Price check on a mystery stapler!",["Run and check yourself",-10,10,"Great service, slower line."],["Radio a coworker",-3,0,"They’ll get to it. Eventually."]],
+["Your manager gives a surprise pep talk.",["Soak it in",0,10,"You feel unstoppable."],["Nod politely",0,3,"Still a little boost."]],
+["Someone left donuts in the break room.",["Grab one quickly",0,9,"Sugar powered. Your smile is convincing."],["Stay at the register",6,0,"The next customer likes that you’re ready."]],
+["A balloon delivery floats past your register.",["Laugh about it",10,4,"The next customer is in a good mood."],["Stay focused",0,2,"All business."]],
+["The card reader is being slow today.",["Warn the next customer",4,5,"They appreciate the honesty."],["Hope for the best",-9,0,"Beep... beep... still thinking."]]];
+function event(){const e=pick('ev',EVENTS),o=$('ev');o.hidden=false;o.innerHTML=`<div class=card><h2>${e[0]}</h2><button id=ev1>${e[1][0]}</button><button id=ev2>${e[2][0]}</button></div>`;snd('door');
+[1,2].forEach(i=>$('ev'+i).onclick=()=>{const[,d,t,msg]=e[i];C.pat=Math.min(100,Math.max(20,C.pat+d));C.trust+=t;mood();say(msg,'sys');o.hidden=true})}
+const baseNext=next;next=()=>{if(n==0)newShift();baseNext();if(n>0&&n<SHIFT&&Math.random()<.28)event()};
+newShift();hud();
+</script>
+</body></html>
