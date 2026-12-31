@@ -49,12 +49,13 @@ button{font-size:13px}button:only-child{grid-column:1/-1}#log,#reg{font-size:12.
 #title button{text-align:center;margin:0}#title #go{margin-top:12px;width:100%;font-size:20px}#title h1{margin:4px 0;color:#c8102e}button[aria-pressed=true]{background:var(--hi);border-width:4px}input{font:inherit;padding:6px;width:60%;border-radius:8px;border:2px solid #888}
 #lot{display:grid;grid-template-columns:repeat(5,1fr);font-size:24px;background:#6b6f7a;border-radius:10px}#lot span{height:34px}#lot .road{background:#454954;border-block:1px dashed #ffd23f}
 .tag{font-size:13px;border-top:6px solid #8b5a2b}#br .card{max-height:100%;overflow:auto;margin:auto}
+#bars{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}@media(min-aspect-ratio:1/1){#opts{max-height:64%}}
 </style></head><body>
 <main>
 <header><span>Register Rush</span><span id="hud"></span><button id="music" style="margin:0 0 0 auto;padding:2px 8px">Music on</button><button id="mute" style="margin:0;padding:2px 8px">Sound on</button><span id="goals"></span></header>
 <div id="stage"><canvas id="c" aria-label="Customer at the register"></canvas>
 <div id="log" aria-live="polite"></div><div class="screen"><div id="reg"></div></div>
-<div class="status"><div id="who"></div><div style="font-size:12px">Patience</div><meter id="pat" min="0" max="100" low="35" high="65" optimum="100" value="100" aria-label="Customer patience"></meter><div style="font-size:12px">Buying mood</div><meter id="int" min="0" max="100" low="45" high="64" optimum="100" value="30" aria-label="Buying mood"></meter></div>
+<div class="status"><div id="who"></div><div style="font-size:12px">Patience</div><meter id="pat" min="0" max="100" low="35" high="65" optimum="100" value="100" aria-label="Customer patience"></meter><div id="bars"></div><meter hidden id="int" min="0" max="100" low="45" high="64" optimum="100" value="30" aria-label="Buying mood"></meter></div>
 <div id="opts"></div></div>
 <div id="end" hidden></div>
 <div id="fx" aria-live="polite"></div><div id="ev" hidden></div><div id="br" hidden></div><div id="title" hidden></div>
@@ -76,46 +77,17 @@ const WHO=[["a teacher","Stocking my classroom out of my own pocket.",["supply:G
 ["a paperless gamer","I honestly haven’t owned a printer in years.",["furn:Gaming chair:179.99","supply:Mouse pad:14.99","supply:HDMI cable:19.99"],0,false],
 ["an office manager","Restocking for twelve people who hoard pens.",["supply:Pens bulk:24.99","ink:Toner 2pk:159.99","supply:Sticky notes:16.99","supply:Staplers:22.99"],3,false],
 ["a retiree","Printing photos of the grandkids for the whole family.",["ink:Color ink:39.99","supply:Photo frames:24.99"],2,false]];
-const OBJ=[
-["$49? That’s a lot to ask at a register.","Fair. Today it takes {save} off, and there’s a $50 print credit on top.","math","If you won’t use the print credit or come back, I’d skip it.","honest","It’s basically pocket change!"],
-["I barely ever shop here.","Then judge it on one visit: do you have $50 worth of printing this year?","honest","You’d still get {save} off today.","math","You will once you’re a member!"],
-["Is this one of those credit card things?","No, it’s not a card application. It’s a $49 membership for 12 months.","honest","Nope, just discounts and a $50 print credit.","quick","Would you like one of those too?"],
-["I shop online for most of this stuff.","Makes sense. For printing you need picked up, the $50 credit is handy.","story","You’re here today though, and it’s {save} off this basket.","math","Online is never as good. Trust me."],
-["My job reimburses me, so I don’t care about discounts.","Then think about your own printing. Invitations, photos, anything personal?","story","Your boss might love a lower receipt.","quick","So spend their money on the membership!"],
-["I need to ask my spouse first.","Totally. Here’s the short version to tell them: $49, $50 print credit, money off.","quick","No rush. It’s {save} off today if that helps the conversation.","math","Do you need permission for everything?"],
-["You get commission for this, don’t you?","I do have a goal to hit. I still only want you to buy it if you’ll use it.","honest","I get asked that a lot! I mostly like seeing people use the print credit.","story","What? No. Absolutely not. Why. No."],
-["I don’t even know what I’d print.","Resumes, flyers, photos, banners. People always find something.","story","If nothing comes to mind, the discounts are the only reason to get it.","honest","Print anything! Print your cat! Just buy it!"],
-["I signed up for something like this somewhere and never used it.","Been there. Only do this if you’ve got a print job or another trip in mind.","honest","You’d use part of it right now: {save} off.","math","Well, that sounds like a you problem."],
-["Can you just give me the discount without joining?","I wish. The discount comes with the membership, but it’s {save} on this trip.","honest","Join and it happens right on this receipt.","quick","If I could, would I be standing here?"],
-["I’ve got a coupon already, thanks.","Smart. Hang on to it, and if you have printing later, ask about Select.","honest","Nice! Select’s $50 print credit is a separate perk to think about.","math","Coupons are for amateurs."],
-["I’m watching every penny this month.","Then only if you have printing you were going to pay for anyway.","honest","It’s $49 up front, so weigh that against {save} today.","math","You have to spend money to save money!"],
-["I don’t want to fill out a bunch of stuff.","I’ll keep it short and do the typing.","quick","Understandable. Your call, it’ll still be here next time.","honest","It’s only a few dozen questions."],
-["The last cashier already asked me this.","Then you’re an expert! Any printing come up since?","story","Sorry about that. One line: $50 print credit for $49.","quick","Well, did you say yes THIS time?"]];
-const POBJ=[
-["I’ve still got half a ream at home.","Half goes fast. This price is here whenever you’re running low.","Good deal to stash in a closet.","Half? That’s practically empty!"],
-["That’s heavy. I walked here.","No problem at all, maybe on a driving day.","I can help you get it to the door.","Lift with your legs!"],
-["Do I really need that much?","Only if you print regularly. How fast do you go through it?","Per ream it’s cheaper in the box.","Nobody has ever had too much paper."],
-["I buy my paper in bulk somewhere else.","Got it. Good to have a backup spot if you run out.","Worth comparing with today’s price.","Traitor."],
-["Everything’s digital now.","Fair enough. Some forms still want a signature though.","Just in case the printer calls?","Paper is making a huge comeback. Huge."],
-["My printer’s broken anyway.","Ha, then paper can wait. Hope you get it sorted.","It’ll keep until the printer’s fixed.","So buy it to cheer the printer up."]];
-const FOLLOW=["Hmm. Keep talking.","I don’t know...","You almost had me.","What else have you got?","Convince me, but quickly."];
-const CLOSE=[["Just the facts: $49, one year, $50 print credit, {save} off today.","math"],["One honest answer: if you won’t print, the discounts alone have to be worth it to you.","honest"],["My regulars tend to use the credit on the thing they forgot they needed printed.","story"],["Yes or no, either way I’ll have you out of here in a second.","quick"],["No pitch left. What would make it worth it to you?","honest"],["Today’s {save} comes right off this receipt.","math"]];
-const LINES={math:["With Select you’d save {save} today. It’s $49 for 12 months, with a $50 print credit.","Quick math: {save} off right now, plus $50 to spend in print, for $49.","15% off supplies and 10% off ink, toner and furniture. Today that’s {save}.","The fee is $49 and the print credit is $50. Then discounts on top."],
-story:["Got anything to print this year? Select includes a $50 print credit.","A customer of mine printed party banners with the credit. Ever need signs or photos?","Picture this: something’s due tonight and you’ve already got $50 in print credit.","Holidays, resumes, yard sale flyers... the print credit covers all sorts of things."],
-quick:["Quick one: $49 Select, $50 print credit, money off today. Want it?","Add Select? Saves you {save} right now.","Select member? No? Want to be?","Ten-second version: discounts all year and $50 for printing."],
-honest:["No pressure, but I’d feel bad not mentioning Select: discounts all year for $49.","I’m supposed to offer Select. Here’s what it really does, and you decide.","It’s not for everyone. If you print, though, the $50 credit is worth a look.","Straight up: 15% off supplies, 10% off ink, toner and furniture, $49 a year."]};
-const CHAT=[["“How’s your day going?”","“Survived the parking lot okay?”","“Any fun plans tonight?”","“Is it still nice out there?”","“Those are a great pick.”","“Busy week?”"],
-["Long, but I’m getting there.","Better now that I found what I needed.","I’ve been to three stores today. Three.","Oh, you know. Errands.","My dog ate my last set of these. Don’t ask.","Honestly? Nice of you to ask.","I’d be better with a coffee.","Big week. New project."]];
 const decks={},pick=(k,a)=>{if(!decks[k]||!decks[k].length)decks[k]=[...a].sort(()=>Math.random()-.5);return decks[k].pop()};
 const fill=t=>t.replaceAll('{save}',money(save()));
 let AC,muted=false;
 function snd(k){if(muted)return;try{AC=AC||new AudioContext();AC.resume();const N={beep:[[1500,0,.09]],cash:[[880,0,.08],[1175,.08,.08],[1760,.16,.25]],mad:[[180,0,.14],[130,.14,.22]],mgr:[[440,0,.2],[330,.2,.2],[440,.4,.2],[220,.6,.5]],tap:[[520,0,.03]],door:[[660,0,.18],[520,.2,.3]]}[k];
 N.forEach(([f,t,l])=>{const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+t;o.type=k=='mad'||k=='mgr'?'sawtooth':k=='beep'?'square':'sine';o.frequency.value=f;g.gain.setValueAtTime(.07,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+l)})}catch(e){}}
+let outfit='#d63a4f',shown=[];
 let n=0,sold={sel:0,reams:0,offers:0,sales:0,rev:0},C;
-const SHIFT=18;
+const SHIFT=12;let slot=0;
 function say(t,cls){const p=document.createElement('p');p.className=cls||'';p.textContent=t;$('log').append(p);$('log').scrollTop=1e6}
 function choices(list){$('opts').innerHTML='';list.forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{snd('tap');fn()};$('opts').append(b)})}
-function hud(){const h=12+(n/3|0),m=(n%3)*20;$('hud').textContent=`${(h-1)%12+1}:${String(m).padStart(2,'0')}  Customer ${Math.min(n+1,SHIFT)}/${SHIFT}  Select ${sold.sel}  Reams ${sold.reams}`}
+function hud(){const h=12+(n/2|0),m=(n%2)*30;$('hud').textContent=`${(h-1)%12+1}:${String(m).padStart(2,'0')}  Customer ${Math.min(n+1,SHIFT)}/${SHIFT}  Select ${sold.sel}  Reams ${sold.reams}`}
 const sub=()=>C.items.reduce((a,i)=>a+i[2],0);
 const save=()=>C.items.reduce((a,i)=>a+i[2]*(i[0]=='supply'?.15:.1),0);
 function reg(){const line=(a,b,c='')=>`<div class="row ${c}"><span>${a}</span><span>${b}</span></div>`;
@@ -130,39 +102,10 @@ $('log').innerHTML='';$('who').textContent=T.tag+' customer';hud();reg();mood();
 function scanStep(){choices([[C.scanned?'Scan next item':'Scan first item',()=>{const i=C.items[C.scanned++];reg();snd('beep');draw(true);setTimeout(()=>draw(),200);say('Beep. '+i[1],'sys');C.scanned<C.items.length?scanStep():menu()}]])}
 function mood(){$('pat').value=C.pat;draw()}
 function hit(d){C.pat=Math.min(100,C.pat+d);mood();if(d<-5&&C.pat>0)snd('mad');if(C.pat<=0){snd('mgr');say('“That’s it. I want your manager.”');say('Your manager walks over. Game over.','sys');$('who').textContent='Game over';finish(true);return true}return false}
-function once(k){C.used[k]=(C.used[k]||0)+1;return C.used[k]}
-function menu(){const o=[],v=k=>pick('l'+k,LINES[k]);
-if(!C.used.chat)o.push([pick('co',CHAT[0]),chat]);
-if(!C.used.ask)o.push([pick('ak',["“What are you working on?”","“Is this for home, school or work?”","“Do you do much printing?”","“What’s the project?”"]),ask]);
-if(!C.sel&&!C.had&&(C.used.sel||0)<2){[['math','run the numbers'],['story','talk printing'],['quick','quick ask'],['honest','no pressure']].forEach(([k,n])=>o.push(['Select: '+n,()=>pitch(k,fill(v(k)))]))}
-if(!C.paper&&(C.used.paper||0)<2){const add=(q,c,t)=>o.push([t,()=>paper(q,c)]);
-add(1,6.99,"Offer one ream, $6.99");if(sub()>=100)add(3,11.99,"Offer 3 reams, $11.99");if(sub()>=150)add(10,39.99,"Offer 10 reams, $39.99")}
-o.push(["Just finish the sale",ring]);choices(o)}
-function chat(){once('chat');say(pick('me',["How’s your day treating you?","Find everything you needed?","Looks like you’ve got plans for this stuff!","Glad you made it in today."]),'me');say(Math.random()<.6?pick('t'+C.k,C.T.chat):pick('cr',CHAT[1]));C.trust+=C.T.c;if(!hit(C.T.c>0?6:-6))menu()}
-function ask(){once('ask');say("So what’s all this for?",'me');const w=C.w;say(`I’m ${w[0]}. ${w[1]}`);C.known=true;say(w[4]?"(Printing could matter here.)":"(Printing may not be their thing.)",'sys');C.trust+=10;if(!hit(C.k=='rushed'||C.k=='grumpy'?-8:2))menu()}
-function decline(){say(pick('no',["I’ll pass for now.","Not today, thanks.","Maybe next time.","Nah, I’m good.","Let’s just ring it up.","I’ll think about it at home.","Appreciate it, but no."]));menu()}
-function reply(line,v,style,round){say(line,'me');const sc=Math.random()*40+v+C.trust+(style==C.T.like?22:0)+(C.known?8:0);
-if(v>0&&sc>70)return join();if(hit(v<0?-26:style==C.T.like?-4:-11))return;
-if(v>0&&round<2&&sc>48){say(pick('fw',FOLLOW));const a=[pick('cl',CLOSE),pick('cl',CLOSE)];return choices(a.map(([l,st])=>[fill(l),()=>reply(fill(l),24,st,2)]).concat([drop()]))}
-decline()}
-const drop=()=>[pick('dr',["“No worries at all.”","“Totally your call.”","“All good, let’s get you going.”"]),()=>{say("No worries!",'me');say(pick('ty',["Thanks for not pushing.","I appreciate that.","Cool. Thanks."]));C.trust+=12;hit(5);menu()}];
-function pitch(style,line){sold.offers++;say(line,'me');const t=once('sel');
-if(C.member){say("I’m already a Select member. It’s under my phone number.");C.had=true;C.member=false;return hit(-4)||menu()}
-const sc=Math.random()*45+C.trust+(style==C.T.like?28:0)+(save()>25?16:save()>10?8:0)+(C.w[4]?12:-8)+(C.known?8:0);
-if(sc>86)return join();if(hit(-(7+t*6)+(style==C.T.like?5:0)))return;
-const O=pick('ob',OBJ);say(O[0]);
-choices([[O[1],32,O[2]],[O[3],20,O[4]],[O[5],-8,'']].sort(()=>Math.random()-.5).map(([l,v,st])=>[fill(l),()=>reply(fill(l),v,st,1)]).concat([drop()]))}
-function join(){C.sel=true;sold.sel++;sold.sales++;snd('cash');say(pick('yes',["Okay, sign me up.","Honestly? That makes sense. Do it.","Fine, you got me.","Oh, I didn’t know that. Yes.","Alright, you’ve earned it.","Sure, I’ve got printing coming up."]));reg();hit(4);menu()}
-function paper(q,price){sold.offers++;say(pick('po',["Need any paper while you’re here?","How’s your paper supply at home?","Can I tempt you with some paper?","Running low on printer paper?"])+` It’s ${money(price)} for ${q} ream${q>1?'s':''}.`,'me');const t=once('paper'),wrong=C.w[3]===0||(C.w[3]<2&&q==10);
-const win=()=>{C.paper=[q,price];sold.reams+=q;sold.sales++;snd('cash');reg();hud();say(pick('py',["Yeah, toss that in.","Good call, I was running low.","At that price? Sure.","You read my mind.","Fine, the printer’s always hungry."]));menu()};
-const sc=Math.random()*50+C.trust+C.w[3]*15+(C.known?8:0)+(q==1?8:0);
-if(!wrong&&sc>62)return win();if(hit(wrong?-20:-(5+t*6)))return;
-if(wrong){say(pick('pw',["Paper? Did you hear anything about me?","I really don’t use paper.","What would I even do with that?"]));return menu()}
-const O=pick('pob',POBJ);say(O[0]);
-choices([[O[1],1],[O[2],2],[O[3],3]].sort(()=>Math.random()-.5).map(([l,n])=>[l,()=>{say(l,'me');if(n==3){if(!hit(-22))decline()}else if(Math.random()*60+C.trust+(n==2?18:8)>55)win();else{if(n==1){C.trust+=8;hit(4)}else if(hit(-8))return;decline()}}]))}
+let menu;
 function ring(){snd('door');say("Your total is "+money(C.total)+". Have a good one!",'me');say(C.sp?C.sp.bye[C.pat>60?0:1]:pick(C.pat>60?'by1':'by2',C.pat>60?['Thanks, you too!','Have a great one!','You’ve been lovely. Bye!','See you next time.','Appreciate the help!','Take care now.']:['Yeah. Bye.','Finally.','Mm.','Right. Later.','Okay then.']));sold.rev+=C.total;n++;hud();choices([[n<SHIFT?'Call next customer':'Clock out',next]])}
 function end(){$('who').textContent='Shift complete';$('log').innerHTML='';say('You made it to 6:00. The doors are locked.','sys');finish(false)}
-function finish(fired){const pts=sold.sel*5+sold.reams+bonus();let best=0;try{best=+localStorage.rr||0;if(pts>best)localStorage.rr=pts}catch(e){}
+function finish(fired){const pts=sold.sel*5+sold.reams+bonus()+dayBonus()+coBonus();let best=0;try{best=+localStorage.rr||0;if(pts>best)localStorage.rr=pts}catch(e){}
 $('opts').innerHTML='';
 const rank=fired?'Career status: under review':pts>=70?'District legend':pts>=40?'Top seller':pts>=20?'Solid associate':'Very polite beeper';
 const rows=[['Customers rung up',n+' of '+SHIFT],['Select memberships',sold.sel],['Reams of paper',sold.reams],['Add-ons sold / offered',sold.sales+' / '+sold.offers],['Rung up',money(sold.rev)],['Score',pts],['Best score',Math.max(best,pts)]].map(([a,b])=>`<div class=row><span>${a}</span><b>${b}</b></div>`).join('')+goalRows();
@@ -211,9 +154,10 @@ if(p<35)path(null,'M130 50 q6 0 6 -6 M142 44 q0 6 6 6 M148 56 q-6 0 -6 6',2.2);
 if(typeof costume=='function')costume(path,oval,box,g);at(1,0,0);box(grad(cy,H,'#c98b52','#7d4a24'),-3,cy,W+6,H-cy+3,2);box(grad(cy,cy+7,'#eec08a','#c98b52'),-3,cy,W+6,7,2);
 at(sc,cx-100*sc,cy-165*sc);
 C.items.slice(C.scanned).forEach((it,n)=>{const x=148+(n%2)*26,y=151-(n>>1)*17,c=it[0]=='ink'?'#444c70':it[0]=='furn'?'#c99a64':'#4a86d8';oval('rgba(0,0,0,.25)',x+12,y+18,13,3,0);box(c,x,y,23,18,3);box('#fff',x+4,y+5,15,8,1,.6);path(null,`M${x+7} ${y+9} h9`,1)});
+shown.forEach((e,i)=>{g.font='20px serif';g.textAlign='center';g.fillStyle='#000';g.fillText(e,12+(i%3)*22,163-(i/3|0)*21)});
 const hs=tall?H*.17/90:H*.34/90;at(hs,W*(tall?.8:.5)-58*hs,H*(tall?.59:1)-216*hs);
 if(beep){path('rgba(255,40,70,.3)','M62 138 L46 90 L98 90 L80 138Z',0);path(null,'M48 100 H96','0.1');box('#ff2846',48,104,48,1.5,1,0)}
-path('#d63a4f','M-6 232 L2 202 Q18 192 34 204 L30 232Z');
+path(outfit,'M-6 232 L2 202 Q18 192 34 204 L30 232Z');
 path('#f1c7a0','M14 208 Q22 184 44 178 L66 182 L68 206 Q46 222 26 218Z');
 path(grad(160,200,'#596078','#262a38'),'M52 156 L90 156 L82 206 Q70 214 60 204 Z');
 box(grad(128,160,'#70789a','#343a50'),44,132,56,30,11);box(beep?'#ff2846':'#8a2a3c',52,134,40,7,3);box('#ffffff40',52,146,24,4,2,0);
@@ -223,36 +167,22 @@ $('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'Sound off':'Sound
 next();
 </script><script>
 let goals=[],streak=0,best3=0,combo=0,fxTimer;
-const GOALS=[()=>{const x=3+(Math.random()*3|0);return[`Sell ${x} Selects`,()=>sold.sel,x]},()=>{const x=R([12,18,24]);return[`Move ${x} reams`,()=>sold.reams,x]},()=>['3 add-on customers in a row',()=>best3,3],()=>['2 customers buy Select and paper',()=>combo,2],()=>{const x=R([1500,2000]);return[`Ring up $${x}`,()=>sold.rev|0,x]},()=>['Make 12 add-on sales',()=>sold.sales,12]];
+const GOALS=[[x=>`Sell ${x} Selects`,()=>sold.sel,[2,3,4]],[x=>`Move ${x} reams`,()=>sold.reams,[8,12,16]],[()=>'3 add-on customers in a row',()=>best3,[3]],[()=>'2 customers buy Select and paper',()=>combo,[2]],[x=>`Ring up $${x}`,()=>sold.rev|0,[900,1200]],[()=>'Make 8 add-on sales',()=>sold.sales,[8]]];
+const makeGoal=([k,x])=>Object.assign([GOALS[k][0](x),GOALS[k][1],x],{k});
 const bonus=()=>goals.filter(g=>g[1]()>=g[2]).length*10;
 const goalRows=()=>goals.map(g=>`<div class=row><span>${g[1]()>=g[2]?'✅':'❌'} ${g[0]}</span><b>${g[1]()>=g[2]?'+10':'0'}</b></div>`).join('');
 const baseHud=hud;hud=()=>{baseHud();$('goals').textContent='Goals: '+goals.map(g=>`${g[1]()>=g[2]?'✅ ':''}${g[0]} (${Math.min(g[1](),g[2])}/${g[2]})`).join(' | ')};
-function newShift(){goals=[...GOALS].sort(()=>Math.random()-.5).slice(0,3).map(f=>f());streak=best3=combo=0}
+function newShift(){goals=[...GOALS.keys()].sort(()=>Math.random()-.5).slice(0,3).map(k=>makeGoal([k,R(GOALS[k][2])]));streak=best3=combo=0}
 function party(kind,q){const colors=['#c8102e','#f2c94c','#2f6fdb','#2c9c5a'];let art;
 if(kind=='sel')art=`<svg viewBox="0 0 300 180"><rect x="6" y="6" width="288" height="168" rx="18" fill="#c8102e" stroke="#f2c94c" stroke-width="8"/><text x="150" y="82" font-size="52" font-weight="800" text-anchor="middle" fill="#fff">SELECT</text><text x="150" y="128" font-size="26" text-anchor="middle" fill="#f2c94c">★ New member! ★</text></svg>`;
 else{const ream=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 14L18 0H118L100 14Z" fill="#fff"/><path d="M100 14L118 0V34L100 48Z" fill="#c9ced8"/><rect width="100" height="34" y="14" fill="#2f6fdb"/><text x="50" y="37" font-size="15" text-anchor="middle" fill="#fff">PAPER</text></g>`;
 art=`<svg viewBox="0 0 300 180" stroke="#2b2230" stroke-width="1">${q==1?ream(90,70):q==3?ream(90,100)+ream(90,66)+ream(90,32):'<path d="M40 50L80 20H270L230 50Z" fill="#d8a96c"/><path d="M230 50L270 20V125L230 160Z" fill="#9c6c38"/><rect x="40" y="50" width="190" height="110" fill="#c28d52"/><text x="135" y="100" font-size="30" text-anchor="middle" fill="#2b2230">10 REAMS</text><text x="135" y="135" font-size="18" text-anchor="middle">CASE OF PAPER</text>'}<text x="150" y="178" font-size="18" text-anchor="middle" fill="#fff">+${q} ream${q>1?'s':''}!</text></svg>`}
 let bits='';for(let i=0;i<(kind=='sel'?60:24);i++)bits+=`<div class=bit style="left:${Math.random()*100}%;background:${R(colors)};animation-delay:${Math.random()*.6}s"></div>`;
 $('fx').innerHTML=bits+`<div class=fly>${art}</div>`;clearTimeout(fxTimer);fxTimer=setTimeout(()=>$('fx').innerHTML='',2800)}
-const baseJoin=join;join=()=>{baseJoin();hud();party('sel')};
 const baseReg=reg;reg=()=>{baseReg();if(C.paper&&!C.cheered){C.cheered=true;party('paper',C.paper[0])}};
 const baseRing=ring;ring=()=>{if(C.sel||C.paper)streak++;else streak=0;best3=Math.max(best3,streak);if(C.sel&&C.paper)combo++;baseRing()};
-// [title, prop, [choice, result, animation, upset line or "" , trust]]
-const EVENTS=[
-["A runaway balloon drifts past your register!",'🎈',["Chase it!","You sprint down aisle 4 after it. You catch it, but your register sat empty.",'run',"Where were you?! I’ve been standing here forever.",-6],["Stay at your post","You wave goodbye to the balloon. Professional.",'bob',"",6]],
-["Donuts just appeared in the break room.",'🍩',["Go eat one","Worth it. Mostly. There is powdered sugar all over you.",'chomp',"Excuse me, are you done with your snack? I’m waiting.",-6],["Resist","You stay strong and greet the next customer fresh.",'bob',"",8]],
-["The receipt printer jams with a horrible crunch.",'🖨️',["Smack it","It spits out six feet of receipt.",'shake',"Is that thing broken? I don’t have all day.",-4],["Fix it carefully","Slow and steady. It works.",'bob',"",3]],
-["The line is backing up to the pen aisle.",'🧍🧍🧍',["Power through alone","You scan like lightning, but the line grumbles.",'run',"Twenty minutes in line. Unbelievable.",-5],["Call for backup","A coworker opens register two.",'bob',"",5]],
-["Your coffee is wobbling at the edge of the counter.",'☕',["Finish it first","Delicious. The customer watched every sip.",'chomp',"Enjoying that? Some of us are in a hurry.",-4],["Move it and focus","Crisis averted.",'bob',"",4]],
-["Your phone buzzes in your pocket.",'📱',["Sneak a look","It was a meme. A great one. You got caught.",'shake',"Hello? Customer here.",-12],["Ignore it","The meme can wait.",'bob',"",6]],
-["Your manager offers a quick pep talk.",'📣',["Soak it in","You feel unstoppable.",'bob',"",14],["Brush it off","The manager looks hurt. You feel weird.",'shake',"You look distracted. Can we do this?",-6]]];
 const scene=(prop,anim)=>`<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" rx="10" fill="#e9e1cd"/><path d="M0 45H320M0 90H320" stroke="#9aa0ad" stroke-width="5"/><rect y="138" width="320" height="32" fill="#a86d38"/><g class="${anim}"><g stroke="#2b2230" stroke-width="2.5"><path d="M55 140L62 94Q85 82 108 94L115 140Z" fill="#c8102e"/><circle cx="85" cy="66" r="24" fill="#f1c7a0"/><path d="M62 58Q78 32 109 60Q90 46 62 58Z" fill="#4a2c1d"/><circle cx="77" cy="66" r="2.5"/><circle cx="94" cy="66" r="2.5"/><path d="M75 76Q85 86 96 76" fill="#fff"/></g><text class="prop" x="175" y="95" font-size="52" text-anchor="middle">${prop}</text></g></svg>`;
-function event(){const e=pick('ev',EVENTS),o=$('ev');o.hidden=false;o.innerHTML=`<div class=card><h2>${e[0]}</h2>${scene(e[1],'bob')}<button id=ev1>${e[2][0]}</button><button id=ev2>${e[3][0]}</button></div>`;snd('door');
-[1,2].forEach(i=>$('ev'+i).onclick=()=>{const[,msg,anim,gripe,t]=e[i+1];snd(gripe?'mad':'cash');
-o.innerHTML=`<div class=card>${scene(e[1],anim)}<h2>${msg}</h2><p>${gripe?'😠 The next customer is not happy.':'🙂 The next customer is in good shape.'}</p><button id=ev3>Back to the register</button></div>`;
-$('ev3').onclick=()=>{o.hidden=true;C.trust+=t;if(gripe){C.upset=true;C.pat=Math.max(24,Math.min(34,C.pat-30));mood();say(gripe);menuFix()}else{C.pat=Math.min(100,C.pat+8);mood()}}})}
-function menuFix(){const b=document.createElement('button');b.textContent='“So sorry about the wait!”';b.onclick=()=>{b.remove();if(!C.upset)return;C.upset=false;snd('tap');say("So sorry about that. Let’s get you taken care of.",'me');say("...All right. Thanks for saying so.");C.trust+=8;hit(22)};$('opts').append(b)}
-const baseMenu=menu;menu=()=>{baseMenu();if(C.upset)menuFix()};
+let event;
 const baseNext=next;next=()=>{if(n==0)newShift();baseNext();if(n>0&&n<SHIFT&&Math.random()<.32)event()};
 newShift();hud();
 </script>
@@ -261,104 +191,14 @@ const BREAKS={5:'Break time',9:'Lunch break',14:'Last break'};
 let taken={},boost=0,left=0,spin;
 const ROOM=`<svg viewBox="0 0 320 130" aria-label="The breakroom" stroke="#2b2230" stroke-width="2"><rect width="320" height="130" fill="#cfe3d8"/><rect y="104" width="320" height="26" fill="#9c8f86"/><rect x="12" y="14" width="54" height="90" fill="#d63a4f"/><text x="39" y="34" font-size="11" text-anchor="middle" fill="#fff" stroke="none">SNACKS</text><text x="39" y="58" font-size="18" text-anchor="middle">🍫🥨</text><text x="39" y="82" font-size="18" text-anchor="middle">🥤🍪</text><rect x="240" y="52" width="66" height="14" fill="#eee"/><rect x="248" y="28" width="30" height="24" fill="#555"/><text x="293" y="50" font-size="20">☕</text><circle cx="160" cy="46" r="20" fill="#f1c7a0"/><path d="M140 40Q155 14 181 42Q165 30 140 40Z" fill="#4a2c1d"/><path d="M152 52Q160 60 169 52" fill="none"/><circle cx="153" cy="45" r="2"/><circle cx="168" cy="45" r="2"/><path d="M134 104L140 72Q160 62 181 72L187 104Z" fill="#c8102e"/><rect x="100" y="92" width="120" height="10" fill="#a86d38"/><text x="120" y="90" font-size="18">🥪</text></svg>`;
 const br=()=>$('br'),card=h=>{clearInterval(spin);br().hidden=false;br().innerHTML=`<div class=card>${h}</div>`};
-function lounge(title,done){$('opts').innerHTML='';snd('door');
-card(`<h2>${title}</h2>${ROOM}<p>Win a minigame to start your next three customers in a better mood.</p><button id=g1>🗑️ Paper ball toss</button><button id=g2>🧠 Snack memory match</button><button id=skip>Skip and get back to work</button>`);
-$('g1').onclick=()=>toss(done);$('g2').onclick=()=>memory(done);$('skip').onclick=()=>{br().hidden=true;done()}}
+let lounge;
 function result(pts,msg,done){boost=pts;left=pts?3:0;snd(pts?'cash':'mad');card(`<h2>${msg}</h2><p>${pts?'+'+pts+' patience for your next three customers.':'No bonus this time. At least you sat down.'}</p><button id=back>Back to the floor</button>`);$('back').onclick=()=>{br().hidden=true;done()}}
-function toss(done){let shots=5,made=0,pos=0,dir=1;
-card(`<h2>Paper ball toss</h2><p>Throw when the ball is in the green zone.</p><div class=meterbar><i></i><b id=ball>📄</b></div><p id=score>5 throws left</p><button id=throw>Throw!</button>`);
-spin=setInterval(()=>{pos+=dir*(3+made);if(pos>=92){pos=92;dir=-1}if(pos<=0){pos=0;dir=1}$('ball').style.left=pos+'%'},30);
-$('throw').onclick=()=>{const hitIt=pos>36&&pos<56;if(hitIt)made++;shots--;snd(hitIt?'cash':'tap');$('score').textContent=`${hitIt?'Swish!':'Off the rim.'} ${made} made, ${shots} left`;if(!shots)result(made*3,`You made ${made} of 5`,done)}}
-function memory(done){const cards=[...'🍩🍫🥨🍪🥤🍎'].flatMap(x=>[x,x]).sort(()=>Math.random()-.5);let open=[],found=0,miss=0,lock=false;
-card(`<h2>Snack memory match</h2><p id=score>Find all 6 pairs. Fewer misses, bigger bonus.</p><div class=grid>${cards.map((c,i)=>`<button id=m${i}>❓</button>`).join('')}</div><button id=quit>Give up</button>`);
-$('quit').onclick=()=>result(0,'Break’s over',done);
-cards.forEach((c,i)=>{const el=$('m'+i);el.onclick=()=>{if(lock||el.textContent!='❓')return;el.textContent=c;snd('tap');open.push([el,c]);if(open.length<2)return;const[a,b]=open;open=[];
-if(a[1]==b[1]){found++;snd('beep');if(found==6)result(miss<5?15:miss<9?10:5,`All matched, ${miss} misses`,done)}else{miss++;lock=true;setTimeout(()=>{a[0].textContent=b[0].textContent='❓';lock=false},700)}}})}
 const floorNext=next;next=()=>{if(n==0){taken={};left=0}
 if(BREAKS[n]&&!taken[n]){taken[n]=true;return lounge(BREAKS[n],next)}
 floorNext();if(left>0&&n<SHIFT){left--;C.pat=Math.min(100,C.pat+boost);mood();say('You’re refreshed from your break.','sys')}};
 </script>
 <script>
-// Each turn: 2 good [line, reply] and 2 bad, drawn from a deck
-const TALK={
-hello:{g:[["Hi there! Find everything okay?","I did, thanks for asking."],["Good picks. Looks like you’ve got plans.","You could say that."],["Hey, glad you came in. How’s your day?","Better than this morning."],["Take your time, I’ll get these scanned for you.","Oh, nice. Thank you."]],
-b:[["You need Select. Trust me.","You haven’t even said hello."],["Phone number?","...Wow. Okay."],["Ugh, what a shift. Don’t mind me.","Should I come back later?"],["Is that everything? There’s a line.","Sorry for shopping, I guess."]]},
-ask:{g:[["What’s all this for, if you don’t mind me asking?",""],["Working on a project?",""],["Do you end up printing much for this kind of thing?",""],["Is this for home, school or work?",""]],
-b:[["Let me guess, you can’t get organized?","Excuse me?"],["Why buy this one? The other is better.","Then why do you sell it?"],["Anyway, about our membership...","I was still talking."],["Mm-hm. Cool. Whatever it’s for.","Right."]]},
-sel:{g:["With what you’ve told me, Select would take {save} off today, plus $50 to print.","Sounds like you might print. Select is $49 a year and includes a $50 print credit.","Can I show you the math? {save} off now and discounts all year.","No pressure, but Select’s print credit could cover your next job."],
-b:["Everybody gets Select. You should too.","You’d be crazy to pay full price.","I really need this sale. Please?","It’s only $49. You can afford that, right?"]},
-pap:{g:["Projects eat paper. Want {q} ream(s) for {price} while you’re here?","Before you run out mid-job: {q} ream(s), {price}. Want it?","You’re at the register anyway. {q} ream(s) for {price}?"],b:["Grab a case. You can never have too much.","I’ll just add some paper to this, okay?"]},
-obj:[["$49 feels like a lot.","Fair. There’s a $50 print credit, if you’ll use it.","Today alone it’s {save} off."],
-["I don’t shop here much.","Then only do it if you’ve got one print job coming.","You’d still save {save} on this trip."],
-["Let me think about it.","Of course. Here’s the short version: $49, $50 in print.","What part would help you decide?"],
-["I’ve got enough memberships.","I get it. This one’s just 12 months of discounts and print credit.","Would you use $50 of printing this year?"],
-["I’m on a tight budget.","Then skip it unless you’d pay for printing anyway.","Fair. It’s {save} off today, against $49."],
-["I still have some at home.","No problem, as long as it’ll get you through.","How fast do you usually go through it?"]],
-bad:["Come on, don’t be cheap.","The offer disappears in ten seconds!","I’ll just keep asking until you say yes.","Everyone else said yes today.","You’ll regret it. Big time.","So that’s a yes? I’m hearing yes."]};
-const two=(k,a)=>[pick(k,a),pick(k,a)];
-const four=list=>choices(list.sort(()=>Math.random()-.5).map(([l,f])=>[l,()=>{say(l,'me');f()}]));
-const tune=t=>fill(t);
-function good(reply,next_){C.score++;C.pat=Math.min(100,C.pat+4);mood();if(reply)say(reply);next_()}
-function bad(reply,cost,next_){C.score--;say(reply);if(!hit(-cost))next_()}
-function talk(){C.score=Math.round(C.trust/10);const g=two('hg',TALK.hello.g),b=two('hb',TALK.hello.b);
-if(C.upset){g[0]=["So sorry about the wait. Let’s get you taken care of.","...All right. Thanks for saying so."];g[1]=["That’s on me. Thank you for sticking around.","Fine. Just ring me up nicely."]}
-four([...g.map(([l,r])=>[l,()=>{C.upset=false;good(r,askTurn)}]),...b.map(([l,r])=>[l,()=>bad(r,16,askTurn)])])}
-function askTurn(){const w=C.w,tell=()=>{say(`I’m ${w[0]}. ${w[1]}`);C.known=true;pitchTurn()};
-four([...two('ag',TALK.ask.g).map(([l])=>[l,()=>good('',tell)]),...two('ab',TALK.ask.b).map(([l,r])=>[l,()=>bad(r,14,pitchTurn)])])}
-function pitchTurn(){const need=C.w[3],q=need==3&&sub()>=150?10:need>=2&&sub()>=100?3:1,price=q==10?39.99:q==3?11.99:6.99;
-const pl=t=>t.replace('{q}',q).replace('{price}',money(price));
-const sels=two('sg',TALK.sel.g).map(t=>[tune(t),()=>good('',()=>answer('sel'))]);
-if(need>0){const l=pl(pick('pg',TALK.pap.g));sels[1]=[l,()=>good('',()=>answer('pap',q,price))]}
-four([...sels,[pick('sb',TALK.sel.b),()=>bad("Please stop.",20,finishUp)],[pl(pick('pb',TALK.pap.b)),()=>bad(need?"Whoa, slow down.":"I don’t even use paper!",need?16:24,finishUp)]])}
-function answer(what,q,price){if(what=='sel'&&C.member){say("I’m already a member! It’s under my phone number.");return finishUp()}
-if(C.score>=2&&Math.random()<.25)return close(what,q,price);
-const O=what=='pap'?TALK.obj[5]:pick('o2',TALK.obj.slice(0,5));say(O[0]);
-const win=()=>{if(Math.random()<.2+C.score*.22+(C.w[4]||what=='pap'?.1:-.2))close(what,q,price);else{say("I’ll pass today, but thanks for being cool about it.");finishUp()}};
-four([...[O[1],O[2]].map(l=>[tune(l),()=>good('',win)]),...two('bd',TALK.bad).map(l=>[l,()=>bad(pick('mad',["Seriously?","Not a great look.","Okay, that’s enough.","No. Just no."]),22,finishUp)])])}
-function close(what,q,price){sold.offers++;sold.sales++;say(pick('yy',["All right, add it.","You know what? Sure.","That actually helps. Yes."]));
-if(what=='sel'){C.sel=true;sold.sel++;snd('cash');reg();party('sel')}else{C.paper=[q,price];sold.reams+=q;snd('cash');reg()}hud();if(C.second||(what=='sel'&&!C.w[3]))return finishUp();C.second=true;second(what=='sel'?'pap':'sel')}
-function second(what){const q=C.w[3]>=2&&sub()>=100?3:1,price=q==3?11.99:6.99,pl=t=>tune(t.replace('{q}',q).replace('{price}',money(price)));
-const go=()=>good('',()=>{if(what=='sel'&&C.member){say("I’m already a member!");return finishUp()}if(Math.random()<.15+C.score*.1)close(what,q,price);else{say("Just the one extra today, thanks.");finishUp()}});
-const good2=what=='pap'?two('pg2',TALK.pap.g).map(t=>[pl(t),go]):two('sg2',TALK.sel.g).map(t=>[pl(t),go]);
-const bad2=(what=='pap'?TALK.pap.b:two('sb2',TALK.sel.b)).map(t=>[pl(t),()=>bad("Don’t push your luck.",18,finishUp)]);
-four([...good2,...bad2])}
-function finishUp(){choices([['Finish the sale',ring]])}
-menu=talk;
-// Harder break games
-function lounge(title,done){$('opts').innerHTML='';snd('door');
-card(`<h2>${title}</h2>${ROOM}<p>Win to start your next three customers happier.</p><div class=grid style="grid-template-columns:1fr 1fr"><button id=g1>🗑️<br>Windy toss</button><button id=g2>🧠<br>Memory</button><button id=g3>🛒<br>Ream catch</button><button id=g4>🧮<br>Price blitz</button></div><button id=skip>Skip break</button>`);
-$('g1').onclick=()=>toss(done);$('g2').onclick=()=>memory(done);$('g3').onclick=()=>catcher(done);$('g4').onclick=()=>blitz(done);$('skip').onclick=()=>{br().hidden=true;done()}}
-function toss(done){let shots=6,made=0,pos=0,dir=1,zone=40,wind=0;
-card(`<h2>Windy toss</h2><p id=wind></p><div class=meterbar><i id=zone style="width:18%"></i><b id=ball>📄</b></div><p id=score>Land it in the green. The bin moves and wind pushes your throw.</p><button id=throw>Throw!</button>`);
-const set=()=>{zone=10+Math.random()*62;wind=Math.round(Math.random()*24-12);$('zone').style.left=zone+'%';$('wind').textContent=wind?`Wind ${wind>0?'➡️':'⬅️'} ${Math.abs(wind)}`:'No wind'};set();
-spin=setInterval(()=>{pos+=dir*(3+made*.6);if(pos>=92){pos=92;dir=-1}if(pos<=0){pos=0;dir=1}$('ball').style.left=pos+'%'},30);
-$('throw').onclick=()=>{const land=pos+4+wind,ok=land>zone&&land<zone+18;if(ok)made++;shots--;snd(ok?'cash':'tap');$('score').textContent=`${ok?'Swish!':'Missed.'} ${made} made, ${shots} left`;if(shots)set();else result(made*3,`You made ${made} of 6`,done)}}
-function catcher(done){let x=1,score=0,lives=3,ticks=0,items=[];
-card(`<h2>Ream catch</h2><p id=score></p><div id=field></div><div class=grid style="grid-template-columns:1fr 1fr"><button id=lf>⬅️</button><button id=rt>➡️</button></div>`);
-const draw_=()=>{let h='';for(let r=0;r<6;r++)for(let c=0;c<3;c++){const it=items.find(i=>i.r==r&&i.c==c);h+=`<span>${r==5&&c==x?'🛒':it?it.e:''}</span>`}$('field').innerHTML=h;$('score').textContent=`Catch 📦, dodge ☕. Score ${score}, lives ${lives}`};
-$('lf').onclick=()=>{x=Math.max(0,x-1);draw_()};$('rt').onclick=()=>{x=Math.min(2,x+1);draw_()};
-spin=setInterval(()=>{ticks++;items.forEach(i=>i.r++);items=items.filter(i=>{if(i.r<5||i.c!=x)return i.r<6;if(i.e=='📦'){score++;snd('beep')}else{lives--;snd('mad')}return false});
-if(ticks%2&&ticks<40)items.push({r:0,c:Math.random()*3|0,e:Math.random()<.65?'📦':'☕'});draw_();if(!lives||ticks>45)result(Math.min(15,score),`You caught ${score}`,done)},420);draw_()}
-function blitz(done){let q=0,right=0,left_=10;
-const ask_=()=>{clearInterval(spin);if(q==5)return result(right*3,`${right} of 5 correct`,done);q++;
-const[name,pct]=R([['supplies',15],['ink',10],['furniture',10]]),amt=20*(1+(Math.random()*9|0)),ans=amt*(100-pct)/100;
-card(`<h2>Price blitz ${q}/5</h2><p>A Select member buys $${amt} of ${name}. What do they pay?</p><p id=score></p><div class=grid style="grid-template-columns:1fr 1fr">${[ans,ans+2,ans-3,amt].sort(()=>Math.random()-.5).map((v,i)=>`<button id=a${i} data-v=${v}>${money(v)}</button>`).join('')}</div>`);
-for(let i=0;i<4;i++){const el=$('a'+i);el.onclick=()=>{const ok=el.textContent==money(ans);if(ok)right++;snd(ok?'cash':'mad');ask_()}}
-left_=10;$('score').textContent='10 seconds';spin=setInterval(()=>{if(--left_<=0)ask_();else $('score').textContent=left_+' seconds'},1000)};ask_()}
-</script>
-<script>
 // Per customer (same order as WHO): [question, answer, good?]
-const ASK=[
-[["What grade are you stocking up for?","Third. Twenty-eight kids who go through everything.",1],["Do you print a lot of worksheets?","Every week! The school copier is always broken.",1],["Why not have the school buy it?","Ha. With what budget?",0],["You like glue sticks, huh?","...They’re for children.",0]],
-[["What does your work-from-home setup look like?","A kitchen table and a printer that eats ink.",1],["What do you print for work?","Contracts and reports, more than you’d think.",1],["Bad back? Did you sit wrong?","Wow. Thanks.",0],["Don’t you have a real office?","It’s real to me.",0]],
-[["What’s the business you’re setting up?","A bakery! I need menus and flyers for opening day.",1],["How are you planning to get the word out?","Printed flyers, lots of them.",1],["Are you sure it’ll make money?","Excuse me?",0],["So, a lot of filing?","I guess?",0]],
-[["What’s the deadline you’re working toward?","Thesis, Friday. It has to be printed and bound.",1],["How long is the finished piece?","Ninety pages, three copies.",1],["Shouldn’t you have finished already?","Please don’t.",0],["Do you even use highlighters?","Yes. Obviously.",0]],
-[["What’s the project about?","Volcanoes. Due tomorrow, naturally.",1],["Does it need anything printed?","Just a couple of pictures.",1],["Did your kid forget until tonight?","I don’t want to talk about it.",0],["Isn’t this a bit much for school?","It’s a volcano.",0]],
-[["What kind of setup are you building?","A gaming corner. No printer, no paper, just screens.",1],["What matters most to you in a chair?","Comfort. I sit for hours.",1],["You must need to print something?","No. Truly.",0],["Still playing video games?","Still asking questions?",0]],
-[["How big is the team you’re buying for?","Twelve, and they print all day.",1],["What runs out fastest at the office?","Toner and paper, every single time.",1],["Do they steal all these pens?","That’s not funny anymore.",0],["Are you the assistant or something?","I’m the office manager.",0]],
-[["What are the photos for?","My grandkids! Twelve of them.",1],["Do you print pictures often?","Every holiday and birthday.",1],["Do you know you can just use a phone?","I like holding them, thank you.",0],["Need help understanding the ink?","I’ve been buying ink since before you were born.",0]]];
-// Small talk: how each temperament takes [item, weather, weekend, quick]
-const TALKS={rushed:[-6,-8,-12,18],chatty:[18,14,20,4],skeptic:[12,4,-8,14],budget:[14,8,6,10],analyst:[16,-4,-6,12],grumpy:[8,-6,-10,16]};
 let meterUp=d=>{C.int=Math.max(0,Math.min(100,C.int+d));$('int').value=C.int};
 function screen(list,back){const all=[...list,...(back?[['← Back',root]]:[]),['Just finish the sale',ring]];choices(all.map(([l,f])=>[l,f||(()=>{})]));
 [...$('opts').children].forEach((b,i)=>{if(i>=list.length)b.className='wide';if(all[i]&&!all[i][1]){b.disabled=true;b.style.opacity=.45}})}
@@ -366,13 +206,7 @@ function init(){if(C.int!==undefined)return;C.done={};C.int=0;meterUp(30+C.trust
 function root(){init();const item=(k,label,fn)=>C.done[k]?[label+' ('+C.done[k]+')',null]:[label,fn];
 screen([['❓ Ask open-ended questions',askMenu],['💬 Small talk',talkMenu],item('pap','📄 Pitch the paper',paperMenu),item('sel','⭐ Pitch the Select',selectMenu)])}
 function react(d,line){say(line);meterUp(d);if(d<0){if(hit(d))return}else hit(2);root()}
-function askMenu(){const set=ASK[WHO.indexOf(C.w)];C.qs=C.qs||[1,0].flatMap(g=>set.filter(q=>q[2]==g).sort(()=>Math.random()-.5).slice(0,2)).sort(()=>Math.random()-.5);
-screen(C.qs.map(([q,a,g],i)=>C.done['q'+i]?[q,null]:[q,()=>{C.done['q'+i]=1;say(q,'me');if(g)C.known=true;react(g?20:-16,a)}]),true)}
-function talkMenu(){const item=R(C.items)[1].toLowerCase(),v=TALKS[C.k];
-const S=SEASONS[season];C.L=C.L||[pick('s0',[`Nice choice on the ${item}.`,`I’ve been eyeing that ${item} myself.`,`Good pick, the ${item} goes fast.`,`That ${item} should do the trick.`]),pick('w'+season,S.weather),pick('p'+season,S.plans),pick('s3',["Good to see you. I’ll have you out quick.","I’ll keep this line moving for you.","Let’s get you on your way.","Quick scan and you’re free."])];const L=C.L;
-const list=L.map((l,i)=>C.done['t'+i]?[l,null]:[l,()=>{C.done['t'+i]=1;say(l,'me');const d=v[i];react(d,d>9?pick('tg',["Ha, thanks for asking.","That’s kind of you.","You’re easy to talk to.","Oh, don’t get me started. In a good way.","That made my day a little better.","You know, you’re all right.","Finally, a friendly face.","Ha! You’ve got that right."]):d>0?"Yeah, sure.":pick('tb',["Can we just ring this up?","Mm-hm.","I’m not really in the mood.","Sure. Anyway.","Is this going to take long?","I’d rather not get into it."]))}]);
-if(C.upset)list[1]=["Sorry about your wait earlier.",()=>{C.upset=false;say("Sorry about your wait earlier.",'me');react(22,"Thank you. I appreciate that.")}];
-screen(list,true)}
+let askMenu,talkMenu;
 function sell(what,style,line,q,price){say(line,'me');sold.offers++;
 if(what=='sel'&&C.member){C.done.sel='already a member';say("I’m already a Select member.");return root()}
 const need=(what=='sel'?65:55)-(hero=='pro'?8:0),fit=(style==C.T.like?12:0)+(what=='pap'&&!C.w[3]?-100:0)+(what=='sel'&&!C.w[4]?-15:0)+(q==10&&C.w[3]<3?-15:0);
@@ -386,7 +220,7 @@ const o=[['quick','Quick add: one ream, $6.99',"Need a ream? $6.99.",1,6.99],['s
 ['math',t>=100?'Deal: 3 reams for $11.99':'Value: a ream to go with that',t>=100?"You’re over $100, so 3 reams are $11.99.":"A ream is $6.99, cheaper than a second trip.",...three],
 ['honest',t>=150?'Stock up: 10 reams for $39.99':'No pressure: need any paper?',t>=150?"You’re over $150, so a 10-ream box is $39.99, if you’ll use it.":"No pressure, but are you set on paper? Reams are $6.99.",...ten]];
 screen(o.map(([st,label,line,q,price])=>[label,()=>sell('pap',st,line,q,price)]),true)}
-menu=root;menuFix=()=>{};
+menu=root;
 const freshNext=next;next=()=>{freshNext();$('int').value=30};
 </script>
 <script>
@@ -394,12 +228,6 @@ WHO.push(["a wedding planner","Three weddings this month. Programs, signs, seati
 ["a realtor","Open house Sunday. I need flyers that don’t look sad.",["supply:Sign holders:22.99","ink:Toner:84.99","supply:Lockbox tags:7.99"],2,true],
 ["a volunteer organizer","We’re running a food drive. Every penny counts.",["supply:Clipboards:11.99","supply:Markers:7.49","supply:Poster board:8.99","supply:Tape:14.49"],2,true],
 ["a night-shift nurse","I just need a few things before I sleep for ten hours.",["supply:Gel pens:12.99","supply:Planner:19.99","supply:Badge reel:6.99"],0,false]);
-ASK.push([["What’s on your wedding calendar?","Three this month, all needing printed programs.",1],["How many guests are you printing for?","Around two hundred each.",1],["Isn’t planning mostly just parties?","Mostly? No.",0],["Ever been married yourself?","That’s a bit personal.",0]],
-[["How do you get people to the open house?","Flyers and signs. Stacks of them.",1],["How often do you list a new home?","Every couple of weeks.",1],["Is anyone even buying right now?","Thanks for the pep talk.",0],["Why are your old flyers sad?","I don’t want to relive it.",0]],
-[["Tell me about the food drive.","Two weeks, five drop-off spots, lots of sign-up sheets.",1],["How are you spreading the word?","Flyers at every church and school.",1],["Do those things actually work?","We fed 300 families last year.",0],["Can’t you just do it online?","Not everyone is online.",0]],
-[["What do you use the planner for?","Keeping my shifts straight. Nothing to print.",1],["What would make your shift easier?","Pens that don’t vanish.",1],["You look exhausted, you okay?","Wow. Twelve hours will do that.",0],["Want to hear about printing?","I want to hear about my bed.",0]]);
-const more=[[["What runs out first in your classroom?","Markers, paper, patience.",1],["Is teaching really that hard?","Would you like to try it?",0]],[["What would make your desk day easier?","A chair that works and ink that lasts.",1],["Do you actually work at home?","I actually do.",0]]];
-more.forEach((m,i)=>ASK[i].push(...m));
 const SEASONS={fall:{icon:'🎃',greet:["Happy Halloween!","Like the costume?","Trick or treat!"],weather:["Loving this crisp fall air?","Leaves are everywhere out there, huh?","Sweater weather finally showed up, didn’t it?","Windy one today, hang on to your hat."],plans:["Big costume plans for Halloween?","Carving any pumpkins this year?","Handing out candy or hiding from it?","Hitting any haunted houses?"]},
 winter:{icon:'🎄',greet:["Happy holidays!","Feeling festive today.","Is it cold in here or is it me?"],weather:["Cold enough for you out there?","Roads treating you okay?","Think we’ll get snow?","Did you thaw out yet?"],plans:["Got your holiday shopping done?","Hosting or traveling for the holidays?","Any big New Year’s plans?","Sending out holiday cards this year?"]},
 spring:{icon:'☔',greet:["It is pouring out there.","My socks are soaked.","April showers, huh?"],weather:["Stay dry on the way in?","That rain isn’t quitting, is it?","At least the flowers are happy, right?","Did you swim over here?"],plans:["Any spring cleaning on the list?","Planting a garden this year?","Got a graduation coming up?","Rainy weekend plans?"]},
@@ -407,15 +235,10 @@ summer:{icon:'🏖️',greet:["Straight from the beach!","It is SO hot.","Do you
 let season='fall',hero='closer',me='Alex';
 const HEROES={closer:['💼 The Closer','Buying mood fills faster'],chatty:['💬 The Chatterbox','Patience fills much faster'],pro:['🧠 The Product Pro','Pitches land more easily'],cool:['🧊 The Cool Head','Customers lose patience slower']};
 const baseMeter=meterUp;meterUp=d=>baseMeter(hero=='closer'&&d>0?Math.round(d*1.35):d);
-const baseHit=hit;hit=d=>{if(hero=='chatty'&&d>0)d*=3;if(hero=='cool'&&d<0)d=Math.round(d*.65);return baseHit(d)};
+const baseHit=hit;hit=d=>{return baseHit(d)};
 // Difficulty: each mistake with the same customer stings more (x1.5, x2, x2.5...)
 const softHit=hit;hit=d=>{if(d<0){C.miss=(C.miss||0)+1;d=Math.round(d*(1+C.miss*.5))}return softHit(d)};
-function costume(path,oval,box,g){const v=C.fit,txt=(t,x,y,z)=>{g.font=z+'px serif';g.textAlign='center';g.fillText(t,x,y)};
-if(season=='fall'){if(v==0){path('#2d2140','M62 54 L104 4 L138 54Z');box('#e8902a',76,42,50,7);box('#2d2140',54,50,92,8,4)}else if(v==1){oval('#ef8a1f',100,142,42,33);path(null,'M82 114Q68 142 82 170M118 114Q132 142 118 170M100 112V172');path('#ffd23f','M82 132l8 -10 8 10z M104 132l8 -10 8 10z M80 148q20 16 40 0l-10 4 -10 -3 -10 4z');box('#3e8a3a',94,38,12,14)}else{path('#8a0f24','M76 112L46 92L54 170L74 170Z M124 112L154 92L146 170L126 170Z');path('#fff','M91 98l4 8 3-7z M102 99l3 7 4-8z',.8)}}
-if(season=='winter'){if(v==0){path('#c8102e','M70 58Q86 12 128 26L144 62L128 54Z');box('#fff',68,52,64,11,5);oval('#fff',144,64,8,8)}else if(v==1){path(null,'M82 48L66 18M74 32L60 34M70 24L74 12M118 48L134 18M126 32L140 34M130 24L126 12',5);oval('#e02030',100,87,6,5)}else{box('#1f6b3a',66,112,68,60,8);txt('❄️',82,134,14);txt('🎄',101,155,26);txt('❄️',120,134,14)}}
-if(season=='summer'){if(v==0){oval('#e8c982',100,52,52,11);oval('#e8c982',100,44,28,15);box('#222',77,71,21,14,6);box('#222',102,71,21,14,6);path(null,'M98 76h4')}else if(v==1){box('rgba(80,200,255,.55)',74,68,52,22,9);path(null,'M128 82Q142 80 140 46',5);oval('#ff7aa8',100,152,50,16);oval('#e9e4d4',100,148,30,7)}else{box('#18a5a0',68,114,64,58,8);for(const[x,y]of[[80,130],[118,140],[88,156],[112,162]])txt('🌺',x,y,13);for(let x=80;x<=120;x+=8)oval(x%16?'#ff5c8a':'#ffd23f',x,112+Math.sin((x-80)/13)*11,5,5,.7)}}
-if(season=='spring'){if(v==0){path(null,'M142 130L142 40',4);path('#2f6fdb','M96 42Q142 -10 192 42Q180 34 168 42Q156 34 142 42Q128 34 116 42Q106 34 96 42Z')}else if(v==1){path('#f4cf2a','M66 112Q52 36 100 36Q148 36 134 112L126 106Q138 50 100 48Q62 50 74 106Z');box('#f4cf2a',68,114,22,58);box('#f4cf2a',110,114,22,58)}else{oval('#3a8f5a',100,52,40,9);oval('#3a8f5a',100,44,26,14);box('#8fc7ea',72,118,12,40,5,.8)}txt('💧',38,60,11);txt('💧',166,100,11);txt('💧',52,118,9)}}
-const seasonNext=next;next=()=>{seasonNext();C.fit=Math.random()*3|0;if(hero=='chatty')C.pat=Math.min(100,C.pat+8);mood();say(pick('g'+season,SEASONS[season].greet));$('who').textContent=`${SEASONS[season].icon} ${me}’s register`};
+const seasonNext=next;next=()=>{seasonNext();C.fit=Math.random()*3|0;mood();say(pick('g'+season,SEASONS[season].greet));$('who').textContent=`${SEASONS[season].icon} ${me}’s register`};
 function title(){const o=$('title');o.hidden=false;
 const opts=(k,list,cur)=>`<div class=grid data-k=${k} style="grid-template-columns:1fr 1fr">${list.map(([id,a,b])=>`<button id=${k}_${id} aria-pressed=${id==cur}>${a}${b?`<br><small>${b}</small>`:''}</button>`).join('')}</div>`;
 const seasons=[['fall','🎃 Fall'],['winter','🎄 Winter'],['spring','☔ Spring'],['summer','🏖️ Summer']];
@@ -492,33 +315,9 @@ C.fit2=C.fit2??WARD[season].pop()??Math.random()*looks.length|0;looks[C.fit2%loo
 const WARD={};const deal=()=>{for(const[k,m]of[['fall',16],['winter',11],['spring',11],['summer',11]])WARD[k]=[...Array(m).keys()].sort(()=>Math.random()-.5)};deal();
 // Four customer problems per shift, each its own game
 let issue={},helped=0;
-const bar=()=>'<button id=skip>Get a coworker to do it</button>';
 function solved(ok,msg,done){snd(ok?'cash':'mad');card(`<h2>${ok?'Nice work!':'That went badly'}</h2><p>${msg}</p><button id=back>Back to the register</button>`);$('back').onclick=()=>{br().hidden=true;if(ok){helped++;C.trust+=12;C.pat=Math.min(100,C.pat+15)}else{C.trust-=6;C.pat=Math.max(24,C.pat-25);C.upset=true}mood();done()}}
-const skipper=(done)=>{$('skip').onclick=()=>solved(false,'Your coworker took forever.',done)};
-function parking(done){let x=2,y=6,lives=3,tick=0,cars=[];card(`<h2>Carry it out to the car</h2><p id=score></p><div id=lot></div><div class=grid style="grid-template-columns:repeat(4,1fr)"><button id=pl>⬅️</button><button id=pu>⬆️</button><button id=pd>⬇️</button><button id=pr>➡️</button></div>${bar()}`);
-const show=()=>{let h='';for(let r=0;r<7;r++)for(let c=0;c<5;c++)h+=`<span class=${r%2?'road':''}>${r==y&&c==x?'📦':r==0&&c==2?'🚙':cars.find(a=>a.r==r&&a.c==c)?.e||(r==2&&c==0||r==4&&c==4?'🛒':'')}</span>`;$('lot').innerHTML=h;$('score').textContent=`Reach the blue car. Dodge traffic and carts. Lives ${lives}`};
-const check=()=>{if(y==0&&x==2)return solved(true,'Loaded up. The customer is thrilled.',done);if(cars.some(a=>a.r==y&&a.c==x)||(y==2&&x==0)||(y==4&&x==4)){lives--;snd('mad');x=2;y=6;if(!lives)return solved(false,'You dropped everything in the lot.',done)}show()};
-const move=(dx,dy)=>{x=Math.max(0,Math.min(4,x+dx));y=Math.max(0,Math.min(6,y+dy));check()};
-$('pl').onclick=()=>move(-1,0);$('pr').onclick=()=>move(1,0);$('pu').onclick=()=>move(0,-1);$('pd').onclick=()=>move(0,1);skipper(done);
-spin=setInterval(()=>{tick++;cars.forEach(a=>a.c+=a.d);cars=cars.filter(a=>a.c>=0&&a.c<5);for(const r of[1,3,5])if(Math.random()<.3){const d=r==3?-1:1;cars.push({r,c:d>0?0:4,d,e:R(['🚗','🚕','🛻'])})}check()},600);show()}
-function copies(done){const O=[['How many',['10','25','50','100']],['Color',['Black and white','Full color']],['Sides',['One-sided','Two-sided']],['Paper',['Plain white','Cardstock','Bright yellow']],['Finish',['None','Stapled','Hole punched']]],want=O.map(o=>R(o[1])),got=[];
-card(`<h2>“I need copies.”</h2><p>Remember the order!</p>${O.map((o,i)=>`<div class=row><span>${o[0]}</span><b>${want[i]}</b></div>`).join('')}<p id=score></p>${bar()}`);
-const panel=()=>{card(`<h2>🖨️ Copier</h2>${O.map((o,i)=>`<p style="margin:6px 0 2px">${o[0]}</p><div class=grid style="grid-template-columns:repeat(${o[1].length},1fr)">${o[1].map((v,j)=>`<button id=c${i}_${j} aria-pressed=false>${v}</button>`).join('')}</div>`).join('')}<button id=print>PRINT</button>${bar()}`);
-O.forEach((o,i)=>o[1].forEach((v,j)=>$(`c${i}_${j}`).onclick=()=>{got[i]=v;snd('tap');o[1].forEach((_,k)=>$(`c${i}_${k}`).setAttribute('aria-pressed',k==j))}));
-$('print').onclick=()=>{const wrong=want.filter((w,i)=>got[i]!=w).length;solved(!wrong,wrong?`${wrong} setting(s) wrong. Reprint time.`:'Every setting perfect.',done)};skipper(done)};
-let left=7;skipper(done);spin=setInterval(()=>{if(--left<=0)return panel();$('score').textContent=left+' seconds to memorize'},1000)}
-function rush(done){const STEPS=['🔫 Scan','🛍️ Bag','💳 Take payment'];let at=0,served=0,lost=0,q=[0,1,2].map(()=>({s:0,t:100}));
-card(`<h2>Mad rush!</h2><p id=score></p><div class=grid style="grid-template-columns:repeat(3,1fr)">${[0,1,2].map(i=>`<div><div id=w${i}></div><meter id=m${i} max=100 low=30 high=60 optimum=100></meter><button id=r${i}></button></div>`).join('')}</div>${bar()}`);
-const show=()=>{q.forEach((c,i)=>{$('w'+i).textContent=`${i==at?'🏃':'　'} Register ${i+1}`;$('m'+i).value=c.t;$('r'+i).textContent=i==at?STEPS[c.s]:'Run here'});$('score').textContent=`Serve 7 before 3 walk out. Served ${served}, walked ${lost}`};
-q.forEach((c,i)=>$('r'+i).onclick=()=>{if(at!=i){at=i;snd('tap')}else{snd('beep');if(++c.s>2){served++;snd('cash');q[i]={s:0,t:100};if(served>=7)return solved(true,'You cleared the line!',done)}}show()});skipper(done);
-spin=setInterval(()=>{q.forEach((c,i)=>{c.t-=3+i;if(c.t<=0){lost++;snd('mad');q[i]={s:0,t:100}}});if(lost>=3)return solved(false,'The line gave up on you.',done);show()},450);show()}
-function shelf(done){const P=[['📎','Clips',3.49],['🖊️','Pens',7.99],['📓','Notebook',4.29],['✂️','Scissors',5.29],['🗂️','Folders',12.49],['🖍️','Crayons',2.99]],target=R(P);let order=[...P].sort(()=>Math.random()-.5),first=null,left=45;
-if(order.every((p,i)=>p==P[i]))order.reverse();
-card(`<h2>Price check: ${target[1]}</h2><p>The shelf is a mess. Tap two products to swap them until each sits on its own label.</p><p id=score></p><div class=grid style="grid-template-columns:repeat(3,1fr)">${P.map((p,i)=>`<div><button id=sh${i}></button><div class=tag>${p[1]}</div></div>`).join('')}</div>${bar()}`);
-const show=()=>order.forEach((p,i)=>{$('sh'+i).textContent=p[0]+(p==P[i]?' ✓':'');$('sh'+i).setAttribute('aria-pressed',first===i)});
-P.forEach((_,i)=>$('sh'+i).onclick=()=>{snd('tap');if(first===null){first=i;return show()}[order[first],order[i]]=[order[i],order[first]];first=null;show();if(order.every((p,k)=>p==P[k]))solved(true,`${target[1]} are ${money(target[2])}. Fixed the shelf too.`,done)});skipper(done);show();
-spin=setInterval(()=>{if(--left<=0)return solved(false,'The customer gave up waiting on that price.',done);$('score').textContent=left+' seconds'},1000)}
-const issueNext=next;next=()=>{if(n==0){const at=[1,2,3,4,6,7,8,10,11,12,13,15,16,17].filter(i=>!regPlan[i]).sort(()=>Math.random()-.5);issue={};['carry','copies','rush','shelf'].forEach((k,i)=>issue[at[i]]=k);helped=0;deal()}
+let parking,copies,rush,shelf;
+const issueNext=next;next=()=>{if(n==0){const at=[1,2,3,5,6,7,9,10,11].filter(i=>!regPlan[i]).sort(()=>Math.random()-.5);issue={};['carry','copies','rush','shelf'].forEach((k,i)=>issue[at[i]]=k);helped=0;deal()}
 const i=n;issueNext();const g={copies,rush,shelf}[issue[i]];if(g&&i==n&&br().hidden){$('ev').hidden=true;issue[i]=null;g(()=>{})}};
 const issueRing=ring;ring=()=>{if(issue[n]=='carry'){issue[n]=null;say("Could you help me get this out to my car?");return parking(issueRing)}issueRing()};
 br().hidden=true;
@@ -995,7 +794,7 @@ yes:"Acceptable. Surprisingly.",no:"Darling, no.",bye:["Competent. How refreshin
 
 let regPlan={},regLog={};try{regLog=JSON.parse(localStorage.rrReg)||{}}catch(e){}
 const rows=a=>a.map(r=>r.split('|').map((v,i)=>i%3==2?+v:v)),shuf=a=>[...a].sort(()=>Math.random()-.5);
-const saveLog=()=>{try{localStorage.rrReg=JSON.stringify(regLog)}catch(e){}};
+const saveLog=()=>{try{localStorage['rrReg'+(slot||'')]=JSON.stringify(regLog)}catch(e){}};
 function planRegulars(){const at=shuf([0,1,2,3,4,6,7,8,10,11,12,13,15,16,17]).slice(0,4).sort((a,b)=>a-b),who=shuf(REG).slice(0,4);regPlan={};at.forEach((i,k)=>regPlan[i]=who[k])}
 // Full-body figure for cut scenes
 function figure(g,sp,x,y,z,walk){const[skin,hair,shirt]=sp.look,E=(e,a,b,s)=>{g.font=s+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(e,a,b)},B=(c,a,b,w,h,r)=>{g.beginPath();g.roundRect(a,b,w,h,r);g.fillStyle=c;g.fill();g.lineWidth=2.5;g.strokeStyle='#2b2230';g.stroke()},O=(c,a,b,rx,ry=rx)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fillStyle=c;g.fill();g.lineWidth=2.5;g.strokeStyle='#2b2230';g.stroke()};
@@ -1024,5 +823,134 @@ screen(shuf([[s.pitch[0],()=>sell('sel',s.like,s.pitch[0])],[s.pitch[1],()=>{say
 const regCostume=costume;costume=function(path,oval,box,g){if(!C.sp)return regCostume(path,oval,box,g);const t=(e,x,y,z)=>{g.font=z+'px serif';g.textAlign='center';g.fillStyle='#000';g.fillText(e,x,y)},a=C.sp.acc[0],face=a=='👓'||a=='🕶️';t(a,100,face?93:a=='🎧'?62:48,face?52:56);t(C.sp.acc[1],138,150,30)};
 const regNext=next;next=()=>{if(n==0)planRegulars();const i=n,old=C,bonus=left>0?boost:0;regNext();if(C!==old&&regPlan[i])arrive(regPlan[i],bonus)};
 const regRing=ring;ring=()=>{if(C.sp){const p=regLog[C.sp.id]||{v:0};regLog[C.sp.id]={v:p.v+1,last:C.sel?'you signed them up for Select':C.paper?'they took your paper offer':C.pat>60?'they left happy':'they left grumbling'};saveLog()}regRing()};
+</script>
+<script>
+// Career, friendship, save, special days, report card
+const load=(k,d)=>{try{return JSON.parse(localStorage[k+(slot||'')])||d}catch(e){return d}},keep=(k,v)=>{try{localStorage[k+(slot||'')]=JSON.stringify(v)}catch(e){}};
+const CR=Object.assign({good:0,items:[],shown:[],outfit:'#d63a4f',friends:{},best:{}},load('rrCareer',{})),saveP=()=>keep('rrCareer',CR);
+const RANKS=[['Trainee','Your locker',4,1],['Coworker','Name-tag locker',5,1.05],['Veteran Coworker','Double-wide locker',6,1.1],['Team Lead','Locker and lead desk',7,1.15],['Supervisor','Shared back office',8,1.2],['Manager','Your own office',8,1.25],['Store Manager','The corner office',8,1.3]];
+const NEEDS=[0,2,4,7,10,14,18],rankOf=g=>NEEDS.filter(x=>g>=x).length-1,rank=()=>rankOf(CR.good);
+const OUTFITS=[['Red vest','#d63a4f',0],['Blue polo','#2f6fdb',1],['Green apron','#2c9c5a',3],['Black blazer','#22242c',5],['Gold jacket','#d4af37',6]];
+const give=e=>{if(!CR.items.includes(e)){CR.items.push(e);saveP();return true}};
+const DAYS={back:['🎒 Back-to-school rush','Shoppers are primed to buy, but lines are testy.'],friday:['🛍️ Black Friday','Shoppers want deals and have no patience.'],outage:['🔦 Power outage','No Select signups and no events. Reams score double.'],dm:['👔 District manager visit','Mistakes sting more. Sell 4 Selects for +20.']};
+let day='',won=[],grumbled=[],costs={},games=[],gifts=[],savedN=0;
+outfit=CR.outfit;shown=CR.shown;
+const cost=k=>costs[k]=(costs[k]||0)+1;
+const dayBonus=()=>day=='outage'?sold.reams:day=='dm'&&sold.sel>=4?20:0;
+const dHit=hit;hit=d=>dHit(d<0?Math.round(d*RANKS[rank()][3]*(day=='dm'?1.35:1)):d);
+const dMeter=meterUp;meterUp=d=>{if(d<0)cost('Lines that missed the mark');dMeter(d)};
+const dSell=sell;sell=function(what,style,line,q,price){if(what=='sel'&&day=='outage'){C.done.sel='system down';say('The system is down, so no Select signups today.','sys');return root()}const early=C.int<45,noUse=what=='pap'&&!C.w[3];dSell(what,style,line,q,price);if(C.done[what]=='lost')cost(noUse?'Paper pitched to someone who never prints':early?'Pitched before the buying mood was ready':(what=='sel'?'Select':'Paper')+' pitch turned down')};
+const dEvent=event;event=()=>{if(day!='outage')dEvent()};
+// Friendship: gift, its name, warm story, follow-up reply
+const PAL=[['🍪','a tin of lemon cookies','I saved you a seat at book club.','We read the part with the cat twice.'],['✉️','a vintage stamp','Don’t tell anyone, but I came to your line on purpose.','My daughter called. First time since spring.'],['🎧','a signed podcast sticker','I mentioned you on episode forty.','Three listeners asked who you are.'],['📋','a color-coded thank-you tab','You got your own tab in the binder.','It’s gold. Only two people have gold.'],['🍕','a free-slice card','You’re family now! My girls want to meet you.','Nonna says you need to eat more.'],['✂️','a golden coupon','I brought you the good coupon.','I don’t share these. Ever.'],['🐸','a frog-in-a-hat print','I drew you a frog. It has a name tag.','I was less scared drawing it than giving it.'],['⛑️','a Station Nine patch','The crew says hello. They know your name.','Come by for chili night.'],['🕶️','a pair of spare shades','I have decided you are not one of them.','You may call me Gerald. Once.'],['💿','a party mix CD','Track one is about you!','It has SO many horns.'],['⚓','a navy challenge coin','I remembered your name. Wrote it in my hat.','That coin went round two oceans.'],['💎','a crystal paperweight','I told the club you are adequate. High praise.','Do not let it go to your head.']];
+const dArrive=arrive;arrive=function(sp,bonus){dArrive(sp,bonus);const f=CR.friends[sp.id]||0,p=PAL[sp.id];
+if(regLog[sp.id]&&regLog[sp.id].sel){C.member=true;C.done.sel='already a member'}
+if(f<=-2){C.pat=Math.max(30,C.pat-20);C.int=Math.max(0,C.int-10);C.convo.intro='Oh. It’s you. Let’s just get this over with.'}
+else if(f>=2){C.pat=Math.min(100,C.pat+12);C.int=Math.min(100,C.int+(f>=4?15:6));C.convo.intro+=' '+p[2];C.convo.c.unshift(['I’m glad you came to my line.',p[3],1,'It’s good to see a friendly face.','Likewise. Truly.',1])}
+mood();$('int').value=C.int};
+function befriend(d){const id=C.sp.id,p=PAL[id],f=Math.max(-5,Math.min(5,(CR.friends[id]||0)+d));CR.friends[id]=f;if(f>=3&&give(p[0]))gifts.push(`${p[0]} ${C.sp.name} gave you ${p[1]}`);saveP()}
+const dRing=ring;ring=()=>{if(C.sp&&!C.rated){C.rated=true;const happy=C.pat>60;(happy?won:grumbled).push(C.sp.name);befriend(happy?(C.sel||C.paper?2:1):C.pat<=40?-1:0);const sel=C.sel||(regLog[C.sp.id]||{}).sel;dRing();if(sel){regLog[C.sp.id]={...(regLog[C.sp.id]||{v:0}),sel:true};saveLog()}}else dRing()};
+// Best mini game scores
+const dPlay=play;play=(title,hint,G,end)=>dPlay(title,hint,G,(score,msg)=>{const pct=Math.round(score*100);games.push([title,pct]);if(pct>(CR.best[title]||0)){CR.best[title]=pct;saveP()}end(score,msg)});
+// Save at the start of each customer
+function store(){keep('rrSave',{n,sold,goals:goals.map(g=>[g.k,g[2]]),streak,best3,combo,helped,taken,boost,left,issue,plan:Object.entries(regPlan).map(([i,s])=>[i,s.id]),season,hero,me,day,won,grumbled,costs,games,gifts})}
+const dHud=hud;hud=()=>{dHud();$('hud').textContent+=day?'  '+DAYS[day][0]:'';if(n>savedN&&n<SHIFT){savedN=n;store()}};
+function resume(){const s=load('rrSave');if(!s)return;({n,sold,streak,best3,combo,helped,taken,boost,left,issue,season,hero,me,day,won,grumbled,costs,games,gifts}=s);savedN=n;goals=s.goals.map(makeGoal);regPlan={};s.plan.forEach(([i,id])=>regPlan[i]=REG[id]);$('title').hidden=true;C.done={};next()}
+const dShift=newShift;newShift=()=>{dShift();savedN=0;won=[];grumbled=[];costs={};games=[];gifts=[];day=Math.random()<.35?R(Object.keys(DAYS)):''};
+const dNext=next;next=()=>{if(n>=SHIFT)return end();
+if(BREAKS[n]&&!taken[n]){taken[n]=true;return lounge(BREAKS[n],next)}
+const old=C;dNext();if(C===old)return;
+if(day=='back'||day=='friday')init();
+if(day=='back'){C.pat-=10;meterUp(10)}if(day=='friday'){C.pat-=20;meterUp(20)}mood();
+if(day)say(DAYS[day][0]+': '+DAYS[day][1],'sys');if(day=='outage')$('reg').insertAdjacentHTML('afterbegin','<div class=bar>Power out. Cash only.</div>')};
+// Report card and promotion
+const dFinish=finish;finish=fired=>{const before=rank(),pts=sold.sel*5+sold.reams+bonus()+dayBonus()+coBonus();if(fired){cost('A customer asked for your manager');if(C.sp)befriend(-2)}
+const prizes=[],win=(ok,e,why)=>{if(ok&&give(e))prizes.push(`${e} ${why}`)};
+if(!fired){if(pts>=14)CR.good++;win(pts>=14,'🏅','Good shift medal');win(pts>=28,'🏆','Top seller trophy');win(pts>=45,'👑','District legend crown');win(goals.every(g=>g[1]()>=g[2]),'🎯','All goals dartboard');win(!!day&&pts>=14,'📸','Special day photo')}
+saveP();try{delete localStorage['rrSave'+(slot||'')]}catch(e){}savedN=99;dFinish(fired);
+const list=(h,a)=>a.length?`<h3>${h}</h3>${a.map(x=>`<p style="margin:2px">${x}</p>`).join('')}`:'';
+setTimeout(()=>{const c=$('end').firstElementChild;if(!c)return;c.insertAdjacentHTML('beforeend',(rank()>before?`<h2>Promoted to ${RANKS[rank()][0]}!</h2>`:'')+list('Regulars you won over',won)+list('Left unhappy',grumbled)+list('Gifts and rewards',[...gifts,...prizes])+list('What cost you sales',Object.entries(costs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${v}`))+list('Mini games this shift (all-time best)',games.map(([t,p])=>`${t}: ${p}% (${CR.best[t]}%)`)))},fired?1500:400)};
+// Locker and office
+function locker(){const r=rank(),o=$('title'),[name,place,slots]=RANKS[r],t=r<2?0:r<5?1:2,max=Math.min(slots,8);
+o.innerHTML=`<div class=card style="border:${6+t*4}px solid ${['#7d8796','#3f6ea8','#8a5a33'][t]}"><h2>${place}</h2><p>${name}. ${r<6?`Good shifts (14+ points) until promotion: ${NEEDS[r+1]-CR.good}.`:'You run the place.'}</p>
+<p>Tap a keepsake to put it on your register (${CR.shown.length}/${max}).</p><div class=grid style="min-height:${60+t*50}px;background:${['#aab3c0','#8fb0d8','#d9b98a'][t]};padding:8px;border-radius:8px">${CR.items.map((e,i)=>`<button id=it${i} aria-pressed=${CR.shown.includes(e)}>${e}</button>`).join('')||'<span style="grid-column:1/-1;color:#141a33">Empty. Earn gifts from regulars and rewards from good shifts.</span>'}</div>
+<h3>Outfit</h3>${OUTFITS.map(([l,c,need],i)=>`<button id=of${i} ${need>r?'disabled':''} aria-pressed=${CR.outfit==c} style="border-left:14px solid ${c}">${l}${need>r?' 🔒':''}</button> `).join('')}<p><button id=lb>Back</button></p></div>`;
+CR.items.forEach((e,i)=>$('it'+i).onclick=()=>{const at=CR.shown.indexOf(e);if(at>=0)CR.shown.splice(at,1);else if(CR.shown.length<max)CR.shown.push(e);saveP();locker()});
+OUTFITS.forEach(([,c],i)=>$('of'+i).onclick=()=>{outfit=CR.outfit=c;saveP();locker();draw()});$('lb').onclick=title}
+const dTitle=title;title=()=>{dTitle();const go=$('go'),start=go.onclick,s=load('rrSave');go.onclick=()=>{try{delete localStorage['rrSave'+(slot||'')]}catch(e){}savedN=0;start()};
+go.insertAdjacentHTML('afterend',(s?`<button id=res style="width:100%;margin-top:8px">Resume shift (customer ${s.n+1})</button>`:'')+`<button id=lk style="width:100%;margin-top:8px">${RANKS[rank()][1]}</button>`);if(s)$('res').onclick=resume;$('lk').onclick=locker};
+title();
+</script>
+<script>
+// Characters, four stats, coworkers, stories, album, training
+const SN={F:'Friendliness',C:'Charisma',E:'Empathy',K:'Knowledge'},KEYS=Object.keys(SN);
+const BN={F:'Comfort',C:'Excitement',E:'Connection',K:'Trust'},ready=()=>Math.round(KEYS.reduce((t,k)=>t+C.m[k]*(need().includes(k)?2:1),0)/6),goalFor=sel=>(sel?52:40)+rank()*2-(C.T.like&&sel==='like'?8:0);
+const DESC={F:'How warm and welcoming you are. Fills Comfort faster, and good moments restore more Patience.',C:'Your spark and sales-floor energy. Fills Excitement faster and softens drops in it.',E:'How well you read people. Fills Connection faster, and mistakes cost less Patience.',K:'How well you know the products and Select. Fills Trust faster and softens drops in it.'};
+const stat=k=>(CR.s||{})[k]||8,clampStat=x=>Math.min(20,x);
+let src='',buff={},co='Jules',saved=false,mo=2;
+const NEED={chatty:'FC',rushed:'CK',skeptic:'KE',budget:'EK',analyst:'KC',grumpy:'EF'},RNEED=['FC','EF','CF','KC','FC','KE','EF','CK','EK','CF','FE','KC'];
+const need=()=>C.sp?RNEED[C.sp.id]:NEED[C.k];
+function bars(){if(!C.m)return;const r=ready();$('bars').innerHTML=`<div style="grid-column:1/-1;font-weight:800">Readiness to Buy ${r}%<meter max=100 low=${goalFor()} high=${goalFor(true)} optimum=100 value=${r}></meter><small style="display:block;font-weight:600">Paper at ${goalFor()}%, Select at ${goalFor(true)}%</small></div>`+KEYS.map(k=>`<div style="font-size:11px;line-height:1.1">${C.known&&need().includes(k)?'★ ':''}${BN[k]}<meter max=100 value=${C.m[k]}></meter></div>`).join('')}
+const add=(k,v)=>C.m[k]=Math.max(0,Math.min(100,C.m[k]+Math.round(v)));
+// [how many bars rise, rise, how many fall, fall]
+const GOOD=[[4,10,0,0],[1,28,0,0],[2,19,0,0],[3,14,0,0],[2,22,1,8],[3,15,1,10]],BAD=[[0,0,4,8],[0,0,1,20],[0,0,2,13],[1,12,2,14],[1,10,3,9]];
+meterUp=d=>{if(!C.m)return;const r=C.sp?(d>0?C.sp.gain:C.sp.loss):1;if(d<0)cost('Lines that missed the mark');
+if(!src){KEYS.forEach(k=>add(k,d*r/2));return bars()}
+const[up,a,down,b]=R(d>0?GOOD:BAD),order=shuf(KEYS),note=[],was=ready();
+order.forEach((k,i)=>{const x=i<up?a*r*(1+(stat(k)-8)*.05):i<up+down?-b*r*Math.max(.5,1-(stat(k)-8)*.04):0;if(x){add(k,x);note.push(BN[k]+(x>0?' ▲':' ▼'))}});const diff=ready()-was;say(note.join('  ')+`  (Readiness ${diff>0?'+':''}${diff}%)`,'sys');bars()};
+init=()=>{if(C.m)return;C.done=C.done||{};C.m={F:8,C:8,E:8,K:8};KEYS.forEach(k=>add(k,stat(k)*1.5+(buff[k]?15:0)+(co=='Tasha'&&k=='K'?15:0)+(C.sp&&(CR.friends[C.sp.id]||0)>=2?10:0)));bars()};
+const sHit=hit;hit=d=>{d=Math.round(d<0?d*Math.max(.65,1-(stat('E')-8)*.03):d*(1+(stat('F')-8)*.05));const out=sHit(d);if(!out&&co=='Jules'&&!saved&&C.pat<35){saved=true;C.pat+=15;mood();say('Jules jumps in to help bag. Patience restored a little.','sys')}return out};
+const sListen=listen;listen=m=>{src=m=='q'?'E':'F';sListen(m)};
+root=()=>{init();src='';if(!C.intro){C.intro=true;say((C.convo||CONVO[WHO.indexOf(C.w)]).intro)}
+const item=(k,l,f)=>C.done[k]?[l+' (done)',null]:[l,f];
+screen([['❓ Ask questions',askMenu],['💬 Small talk',talkMenu],item('pap','📄 Pitch the paper',paperMenu),item('sel','⭐ Pitch the Select',selectMenu)]);bars()};menu=root;
+sell=(what,style,line,q,price)=>{say(line,'me');sold.offers++;src='';const sel=what=='sel';
+if(sel&&(day=='outage'||C.member)){C.done.sel='no';say(C.member?'I’m already a Select member.':'System’s down, no signups today.');return root()}
+const have=ready(),goal=goalFor(sel)-(style==C.T.like?8:0),never=!sel&&!C.w[3];
+if(!never&&have>=goal){C.done[what]='sold';sold.sales++;snd('cash');say(C.sp?C.sp.yes:'Yes, add it.');if(sel){C.sel=true;sold.sel++;reg();party('sel')}else{C.paper=[q,price];sold.reams+=q;reg()}hud();return root()}
+C.done[what]='lost';cost(never?'Paper pitched to someone who never prints':'Pitched before Readiness to Buy was high enough');say(C.sp?C.sp.no:'I’m going to pass.');meterUp(-8);if(!hit(-18))root()};
+// Shorter shifts
+for(const k of[5,9,14])delete BREAKS[k];BREAKS[4]='Break time';BREAKS[8]='Lunch break';
+planRegulars=()=>{const at=shuf([1,2,3,5,6,7,9,10,11]).slice(0,3),who=shuf(REG);regPlan={};at.forEach((i,k)=>regPlan[i]=who[k])};
+// Games train a stat
+const GS={toss:'C',stack:'K',claw:'F',dash:'E',balloon:'F',sneak:'C',jam:'K',coffee:'E',belt:'K',pep:'C','🚙':'E','🖨':'K','🏃':'F','🔎':'C'};let game='';
+const sStart=start;start=(k,i,e)=>{game=GS[k];sStart(k,i,e)};
+const sJob=job;job=(t,h,G,d)=>{game=GS[Array.from(t)[0]];sJob(t,h,G,d)};
+const sPlay=play;play=(t,h,G,end)=>{const g=game;sPlay(t,`${h} <b>Win: +${BN[g]}</b>`,G,(s,m)=>{if(s>=.5)buff[g]=4;end(s,m)})};
+result=(pts,msg,done)=>{snd(pts?'cash':'mad');card(`<h2>${msg}</h2><p>${buff[game]?BN[game]+' starts higher for your next few customers.':'No bonus this time.'}</p><button id=back>Back to the floor</button>`);$('back').onclick=()=>{br().hidden=true;done()}};
+// Coworkers
+const CO={Jules:'covers you once when a customer gets testy.',Mo:'is racing you on Selects. Beat Mo for +10.',Tasha:'shares tips, so Trust starts higher.',Rex:'leaves messes. Some customers arrive annoyed, +5 if you last.'};
+const coBonus=()=>co=='Mo'&&sold.sel>mo?10:co=='Rex'&&n>=SHIFT?5:0;
+// Regular storylines: next chapter, ending
+const STORY=[['The club wants me to write a book of my own.','My little book is printed. You’re in the thank-you page.'],['My daughter may visit. I keep rewriting the invite.','She came. We ate at the table for three hours.'],['Sponsor wants a second season. In a bigger closet?','Season two! I moved to a walk-in closet.'],['I might run for school board.','I won. My binder has a binder now.'],['Sofia’s wedding photos came in. All four hundred.','I framed Sofia’s first dance for the shop wall.'],['A shop asked me to teach couponing.','Class is full. I smiled. Twice.'],['My first craft fair is coming back around.','I sold out of frogs at the fair.'],['The kittens need homes. Flyers again.','All five adopted. One stayed with the crew.'],['I let the neighbor in. On the porch only.','Turns out the squirrels and I have a truce.'],['A real club wants me to DJ.','I played the big room and nobody left.'],['My shipmates said yes to the reunion.','Nine of us, one photo. I remembered every name.'],['The gala sold out. I may host charity next.','The charity night raised plenty. I was nearly humble.']];
+const sArr=arrive;arrive=(sp,bonus)=>{sArr(sp,bonus);const v=(regLog[sp.id]||{}).v||0,f=CR.friends[sp.id]||0;CR.ends=CR.ends||{};
+if(v>=3&&!CR.ends[sp.id]){CR.ends[sp.id]=f>=2?'happy':'quiet';saveP();C.convo.intro+=' '+(f>=2?STORY[sp.id][1]:'That thing I was working on? It fizzled. Oh well.')}else if(v&&v<3)C.convo.intro+=' '+STORY[sp.id][0]};
+// Training
+const TIPS=['Your answers move Comfort, Excitement, Connection and Trust. Together they make up Readiness to Buy.','After a good question, ★ marks the two bars this customer cares about. Those count double.','Watch Patience. Bad lines drain it faster each time, and at zero your shift ends.'];
+function tip(i){card(`<h2>Jules, your trainer</h2><p>${TIPS[i]}</p><button id=tn>Got it</button>`);$('tn').onclick=()=>i<2?tip(i+1):br().hidden=true}
+const sNext=next;next=()=>{const old=C,first=n==0;if(first){buff={};saved=false;co=CR.shifts?R(Object.keys(CO)):'Jules';mo=1+(Math.random()*3|0)}sNext();if(C===old||n>=SHIFT)return;
+src='';init();for(const k in buff)if(--buff[k]<=0)delete buff[k];if(co=='Rex'&&n%4==3){C.pat-=10;mood()}
+if(first){say(`On shift with ${co}, who ${CO[co]}${co=='Mo'?' Mo’s target: '+mo+'.':''}`,'sys');if(!CR.shifts)tip(0)}};
+const sStore=store;store=()=>{sStore();keep('rrExtra',{co,mo,saved,buff})};
+const sResume=resume;resume=()=>{const x=load('rrExtra',{});sResume();({co=co,mo=mo,saved=saved,buff=buff}=x)};
+// Promotion, stat points
+function points(el,redraw){if(!CR.points||KEYS.every(k=>stat(k)>=20))return;el.insertAdjacentHTML('beforeend',`<div id=pts><h3>Spend ${CR.points} stat points</h3>${KEYS.map(k=>`<button id=up${k} ${stat(k)>=20?'disabled':''}>+1 ${SN[k]} (${stat(k)})</button> `).join('')}<p><small>${KEYS.map(k=>SN[k]+' fills '+BN[k]).join(', ')}.</small></p></div>`);KEYS.forEach(k=>$('up'+k).onclick=()=>{CR.s[k]=clampStat(stat(k)+1);CR.points--;saveP();$('pts').remove();redraw()})}
+function create(){const o=$('title');o.hidden=false;CR.s={F:8,C:8,E:8,K:8};let left=12+5*rank();
+const draw_=()=>{o.innerHTML=`<div class=card><h2>Your stats</h2><p>Points left: ${left}</p>${KEYS.map(k=>`<div class=row><span><b>${SN[k]}</b><br><small>${DESC[k]}</small></span><span style="white-space:nowrap"><button id=dn${k}>−</button> <b>${CR.s[k]}</b> <button id=in${k}>+</button></span></div>`).join('')}<p><small>Higher stats also give that bar a head start with every customer.</small></p><button id=ok ${left?'disabled':''}>Create character</button> <button id=no>Back</button></div>`;
+KEYS.forEach(k=>{$('in'+k).onclick=()=>{if(left&&CR.s[k]<20){CR.s[k]++;left--;draw_()}};$('dn'+k).onclick=()=>{if(CR.s[k]>8){CR.s[k]--;left++;draw_()}}});$('ok').onclick=()=>{CR.points=0;saveP();title()};$('no').onclick=chars};draw_()}
+const sFin=finish;finish=f=>{const r=rank(),extra=coBonus();CR.shifts=(CR.shifts||0)+1;if(!f&&co=='Mo'&&sold.sel>mo)give('🥊');sFin(f);if(rank()>r)CR.points=(CR.points||0)+5*(rank()-r);saveP();
+setTimeout(()=>{const c=$('end').firstElementChild,now=rank();if(!c)return;c.insertAdjacentHTML('beforeend',now<6?`<h3>Progress to ${RANKS[now+1][0]}: ${CR.good}/${NEEDS[now+1]} good shifts</h3><meter max=${NEEDS[now+1]-NEEDS[now]} value=${CR.good-NEEDS[now]}></meter><p>A good shift is 14+ points.</p>`:'<h3>Top rank: Store Manager</h3>');const show=()=>points(c,show);show()},f?1600:500)};
+// Album
+function album(){const found=(x,ok)=>`<span title="${ok?'':'Not found'}" style="font-size:26px;margin:3px">${ok?x:'❓'}</span>`,o=$('title');
+o.innerHTML=`<div class=card><h2>Collection album</h2><h3>Gifts</h3>${PAL.map(p=>found(p[0],CR.items.includes(p[0]))).join('')}<h3>Rewards</h3>${['🏅','🏆','👑','🎯','📸','🥊'].map(e=>found(e,CR.items.includes(e))).join('')}<h3>Stories finished</h3>${REG.map(r=>`<p style="margin:0">${(CR.ends||{})[r.id]?'📖 '+r.name+', '+CR.ends[r.id]+' ending':'❓'}</p>`).join('')}<h3>Outfits</h3>${OUTFITS.map(x=>found('👕'+x[0],x[2]<=rank())).join(' ')}<p><button id=ab>Back</button></p></div>`;$('ab').onclick=title}
+// Character slots
+function use(i){slot=i;for(const k in CR)delete CR[k];Object.assign(CR,{good:0,items:[],shown:[],outfit:'#d63a4f',friends:{},best:{}},load('rrCareer',{}));regLog=load('rrReg',{});outfit=CR.outfit;shown=CR.shown;me=CR.name||'Alex';storyDeck=null;CR.s?title():create()}
+const exists=i=>{const s=i||'';return localStorage['rrCareer'+s]&&JSON.parse(localStorage['rrCareer'+s])};
+function chars(){const o=$('title');o.hidden=false;o.innerHTML=`<div class=card><h1>Register Rush</h1>${[0,1,2].map(i=>{const c=exists(i);return`<p><button id=ch${i} style="width:100%">${c?`Continue: ${c.name||'Alex'} (${RANKS[rankOf(c.good||0)][0]})`:'New game, slot '+(i+1)}</button>${c?`<button id=st${i}>View stats</button> <button id=del${i}>Delete</button><small id=sv${i} style="display:block"></small>`:''}</p>`}).join('')}</div>`;
+[0,1,2].forEach(i=>{$('ch'+i).onclick=()=>use(i);const d=$('del'+i),c=exists(i);if(c)$('st'+i).onclick=()=>{const e=$('sv'+i);e.textContent=e.textContent?'':c.s?KEYS.map(k=>SN[k]+' '+c.s[k]).join(', ')+(c.points?`, ${c.points} unspent`:''):'No stats yet. Continue to set them.'};if(d)d.onclick=()=>{if(d.textContent=='Delete')return d.textContent='Tap again to delete';for(const k of['rrCareer','rrSave','rrReg','rrExtra'])delete localStorage[k+(i||'')];chars()}})}
+const sTitle=title;title=()=>{sTitle();const c=$('title').firstElementChild,go=$('go'),start_=go.onclick;go.onclick=()=>{start_();CR.name=me;saveP()};
+{const h=c.querySelector('[data-k=h]');h.previousElementSibling.remove();h.remove()}
+c.insertAdjacentHTML('beforeend','<button id=al>Collection album</button> <button id=sw>Switch character</button>');$('al').onclick=album;$('sw').onclick=chars;const show=()=>points(c,show);show()};
+chars();
 </script>
 </body></html>
