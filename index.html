@@ -365,9 +365,9 @@ function screen(list,back){const all=[...list,...(back?[['← Back',root]]:[]),[
 function init(){if(C.int!==undefined)return;C.done={};C.int=0;meterUp(30+C.trust-(C.upset?15:0))}
 function root(){init();const item=(k,label,fn)=>C.done[k]?[label+' ('+C.done[k]+')',null]:[label,fn];
 screen([['❓ Ask open-ended questions',askMenu],['💬 Small talk',talkMenu],item('pap','📄 Pitch the paper',paperMenu),item('sel','⭐ Pitch the Select',selectMenu)])}
-function react(d,line){say(line);meterUp(d);if(d<0){if(hit(d))return}else hit(3);root()}
+function react(d,line){say(line);meterUp(d);if(d<0){if(hit(d))return}else hit(2);root()}
 function askMenu(){const set=ASK[WHO.indexOf(C.w)];C.qs=C.qs||[1,0].flatMap(g=>set.filter(q=>q[2]==g).sort(()=>Math.random()-.5).slice(0,2)).sort(()=>Math.random()-.5);
-screen(C.qs.map(([q,a,g],i)=>C.done['q'+i]?[q,null]:[q,()=>{C.done['q'+i]=1;say(q,'me');if(g)C.known=true;react(g?20:-12,a)}]),true)}
+screen(C.qs.map(([q,a,g],i)=>C.done['q'+i]?[q,null]:[q,()=>{C.done['q'+i]=1;say(q,'me');if(g)C.known=true;react(g?20:-16,a)}]),true)}
 function talkMenu(){const item=R(C.items)[1].toLowerCase(),v=TALKS[C.k];
 const S=SEASONS[season];C.L=C.L||[pick('s0',[`Nice choice on the ${item}.`,`I’ve been eyeing that ${item} myself.`,`Good pick, the ${item} goes fast.`,`That ${item} should do the trick.`]),pick('w'+season,S.weather),pick('p'+season,S.plans),pick('s3',["Good to see you. I’ll have you out quick.","I’ll keep this line moving for you.","Let’s get you on your way.","Quick scan and you’re free."])];const L=C.L;
 const list=L.map((l,i)=>C.done['t'+i]?[l,null]:[l,()=>{C.done['t'+i]=1;say(l,'me');const d=v[i];react(d,d>9?pick('tg',["Ha, thanks for asking.","That’s kind of you.","You’re easy to talk to.","Oh, don’t get me started. In a good way.","That made my day a little better.","You know, you’re all right.","Finally, a friendly face.","Ha! You’ve got that right."]):d>0?"Yeah, sure.":pick('tb',["Can we just ring this up?","Mm-hm.","I’m not really in the mood.","Sure. Anyway.","Is this going to take long?","I’d rather not get into it."]))}]);
@@ -378,7 +378,7 @@ if(what=='sel'&&C.member){C.done.sel='already a member';say("I’m already a Sel
 const need=(what=='sel'?65:55)-(hero=='pro'?8:0),fit=(style==C.T.like?12:0)+(what=='pap'&&!C.w[3]?-100:0)+(what=='sel'&&!C.w[4]?-15:0)+(q==10&&C.w[3]<3?-15:0);
 if(C.int+fit>=need){C.done[what]='sold ✓';sold.sales++;snd('cash');say(pick('yes2',["Yes, add it.","You know, that works for me.","Sold."]));
 if(what=='sel'){C.sel=true;sold.sel++;reg();party('sel')}else{C.paper=[q,price];sold.reams+=q;reg()}hud();return root()}
-C.done[what]='lost';const early=C.int<45;meterUp(-10);say(early?"Whoa, you don’t even know what I need. No.":what=='pap'&&!C.w[3]?"I really have no use for paper.":"I’m going to pass on that.");if(!hit(early?-22:-9))root()}
+C.done[what]='lost';const early=C.int<45;meterUp(-10);say(early?"Whoa, you don’t even know what I need. No.":what=='pap'&&!C.w[3]?"I really have no use for paper.":"I’m going to pass on that.");if(!hit(early?-22:-14))root()}
 function selectMenu(){const v=(k,a)=>pick(k+'x',a);
 screen([['math',`Run the numbers: save ${money(save())} today`,v('m',[`You’d save ${money(save())} today. Select is $49 for 12 months with a $50 print credit.`,`Right now it’s ${money(save())} off, and $50 to spend in print.`,`$49 gets you $50 in print credit, and ${money(save())} off this basket.`])],['story','Connect it to their printing',v('s',["For what you’re working on, that $50 print credit could cover a real job.","When this needs printing, you’d already have $50 waiting.","Picture your project printed, with $50 of it covered."])],['quick','Quick and simple ask',v('q',["Want Select? $49, $50 print credit, savings today.","Add Select today? Takes money off right now.","Quick yes or no: Select for $49?"])],['honest','Honest, no-pressure offer',v('h',["Only if it’s useful: 15% off supplies, 10% off ink, toner and furniture, $49 a year.","If you don’t print or shop here again, skip it. If you do, it’s worth a look.","Here’s the whole thing, no spin: $49, $50 print credit, discounts for a year."])]].map(([st,label,line])=>[label,()=>sell('sel',st,line)]),true)}
 function paperMenu(){const t=sub(),three=t>=100?[3,11.99]:[1,6.99],ten=t>=150?[10,39.99]:three;
@@ -408,6 +408,8 @@ let season='fall',hero='closer',me='Alex';
 const HEROES={closer:['💼 The Closer','Buying mood fills faster'],chatty:['💬 The Chatterbox','Patience fills much faster'],pro:['🧠 The Product Pro','Pitches land more easily'],cool:['🧊 The Cool Head','Customers lose patience slower']};
 const baseMeter=meterUp;meterUp=d=>baseMeter(hero=='closer'&&d>0?Math.round(d*1.35):d);
 const baseHit=hit;hit=d=>{if(hero=='chatty'&&d>0)d*=3;if(hero=='cool'&&d<0)d=Math.round(d*.65);return baseHit(d)};
+// Difficulty: each mistake with the same customer stings more (x1.5, x2, x2.5...)
+const softHit=hit;hit=d=>{if(d<0){C.miss=(C.miss||0)+1;d=Math.round(d*(1+C.miss*.5))}return softHit(d)};
 function costume(path,oval,box,g){const v=C.fit,txt=(t,x,y,z)=>{g.font=z+'px serif';g.textAlign='center';g.fillText(t,x,y)};
 if(season=='fall'){if(v==0){path('#2d2140','M62 54 L104 4 L138 54Z');box('#e8902a',76,42,50,7);box('#2d2140',54,50,92,8,4)}else if(v==1){oval('#ef8a1f',100,142,42,33);path(null,'M82 114Q68 142 82 170M118 114Q132 142 118 170M100 112V172');path('#ffd23f','M82 132l8 -10 8 10z M104 132l8 -10 8 10z M80 148q20 16 40 0l-10 4 -10 -3 -10 4z');box('#3e8a3a',94,38,12,14)}else{path('#8a0f24','M76 112L46 92L54 170L74 170Z M124 112L154 92L146 170L126 170Z');path('#fff','M91 98l4 8 3-7z M102 99l3 7 4-8z',.8)}}
 if(season=='winter'){if(v==0){path('#c8102e','M70 58Q86 12 128 26L144 62L128 54Z');box('#fff',68,52,64,11,5);oval('#fff',144,64,8,8)}else if(v==1){path(null,'M82 48L66 18M74 32L60 34M70 24L74 12M118 48L134 18M126 32L140 34M130 24L126 12',5);oval('#e02030',100,87,6,5)}else{box('#1f6b3a',66,112,68,60,8);txt('❄️',82,134,14);txt('🎄',101,155,26);txt('❄️',120,134,14)}}
@@ -520,5 +522,127 @@ const issueNext=next;next=()=>{if(n==0){const at=[1,2,3,4,6,7,8,10,11,12,13,15,1
 const i=n;issueNext();const g={copies,rush,shelf}[issue[i]];if(g&&i==n&&br().hidden){$('ev').hidden=true;issue[i]=null;g(()=>{})}};
 const issueRing=ring;ring=()=>{if(issue[n]=='carry'){issue[n]=null;say("Could you help me get this out to my car?");return parking(issueRing)}issueRing()};
 br().hidden=true;
+</script>
+<script>
+// Listening conversations. Every option sounds friendly; the good ones match what the customer said.
+// Each row is one thread: line, reply, good(1)/miss(0), then its follow-up: line, reply, good/miss.
+const CONVO=[
+{intro:"I teach third grade. The school copier’s been broken since October, so I print at home, out of my own pocket.",
+q:[["How are you getting copies made these days?","At home, every night. My little printer is begging for mercy.",1,"Is your home printer keeping up?","Barely. It eats a black cartridge every two weeks.",1],
+["How’s the school copier handling all this?","It isn’t. Broken since October, remember?",0,"Any idea when they’ll fix it?","“After break.” They said that last break.",1],
+["What do your third graders go through fastest?","Glue sticks and worksheets. Mountains of worksheets.",1,"Do the kids print those worksheets themselves?","They’re eight. No, that’s me at midnight.",0],
+["Does the school reimburse you for all this?","No. I said it’s out of my own pocket.",0,"Is there anything that would stretch your budget?","Anything that cuts what I spend on ink and paper.",1]],
+c:[["Printing at home every night sounds exhausting.","It really is. Thanks for noticing.",1,"Do you at least get your weekends back?","Sundays are lesson plans, but Saturdays are mine.",1],
+["Bet it’s nice having the copier right down the hall.","It’s been broken since October.",0,"Sorry. That’s a long time to go without.","Three months and counting. I’ve stopped hoping.",1],
+["Those third graders are lucky to have you.","Oh, that’s sweet. I needed to hear that.",1,"Are your high schoolers excited for break?","Third graders. And yes, they’re bouncing.",0],
+["It’s great that the school covers your supplies.","I wish. It all comes out of my pocket.",0,"You put a lot of yourself into that class.","Somebody has to. They’re worth it.",1]]},
+{intro:"I work from my kitchen table. I print contracts all day, and the chair I’ve got is wrecking my back.",
+q:[["How often are you printing those contracts?","Daily. Two copies of everything.",1,"Do your clients need them printed double?","One for them, one for my files.",1],
+["Is your office printer keeping up all right?","No office. It’s my kitchen table.",0,"What’s your home printer like to live with?","It drinks ink like it’s being paid to.",1],
+["When does your back bother you most?","Around hour five in that awful chair.",1,"Is standing all day what’s doing it?","Sitting. It’s the chair.",0],
+["Do you get much printing done at the office?","I work from home. Kitchen table, remember?",0,"Where do you keep all the paper at home?","Stacked by the toaster. Very professional.",1]],
+c:[["A kitchen table office. Short commute, at least.","Twelve steps. Best part of the job.",1,"Do you hit much traffic on the way in?","The only traffic is my cat.",0],
+["Sounds like your back deserves a break.","It’s been filing complaints for months.",1,"Been doing a lot of heavy lifting?","Just sitting. In a bad chair.",0],
+["Must be fun having coworkers to chat with.","It’s just me and the fridge.",0,"Does it get quiet at home all day?","Very. This is my longest talk this week.",1],
+["It’s nice you never have to deal with paperwork.","I print contracts all day.",0,"Contracts all day. That takes real focus.","It does, and my coffee habit shows it.",1]]},
+{intro:"I’m opening a bakery next month. I need menus and flyers, and I’m doing it all myself.",
+q:[["How many flyers are you hoping to hand out?","A few hundred, all over the neighborhood.",1,"Are the flyers for your one-year anniversary?","We haven’t even opened yet!",0],
+["How often will your menu change?","Every season, so I’ll be reprinting a lot.",1,"Will you reprint them yourself each time?","Yes. A printer’s cheaper than a print guy.",1],
+["How have your customers liked the menu so far?","No customers yet. We open next month.",0,"What has to be ready before opening day?","Menus, flyers, labels and my nerves.",1],
+["Who’s your designer for all this?","Me. I said I’m doing it all myself.",0,"What’s the hardest part of doing it solo?","The paperwork. Nobody warns you.",1]],
+c:[["A new bakery! That’s a big, brave step.","Thank you. I’m terrified and thrilled.",1,"I bet the morning rush keeps you hopping.","Not until we open next month.",0],
+["How’s business been this week?","There’s no business until next month.",0,"Opening month must be a whirlwind.","I dream about flour and invoices.",1],
+["Sounds like you’re wearing every hat right now.","Baker, designer, janitor. All of them.",1,"Your team must be a huge help.","What team? It’s just me.",0],
+["I’d love a flyer when they’re ready.","Really? You’re my first official fan!",1,"Do you have a flyer on you from today’s rush?","They aren’t printed, and there’s no rush yet.",0]]},
+{intro:"My thesis is due Friday. Ninety pages, three bound copies, and the campus print lab closes early.",
+q:[["How are you handling printing with the lab hours?","No idea. I may have to do it at my apartment.",1,"Is your own printer up to the job?","It’s old, and I’m nearly out of ink.",1],
+["Is the final draft due next month?","Friday! This Friday.",0,"What’s left to do before Friday?","Proofread, print, bind, sleep.",1],
+["How much printing does three copies come to?","Two hundred seventy pages. I did the math twice.",1,"Just the one copy to turn in, then?","Three. All bound.",0],
+["Will the campus lab be open late for you?","It closes early. That’s my whole problem.",0,"Do you have a backup if something jams?","No, and now I’m worried. I need one.",1]],
+c:[["Ninety pages is a huge thing to finish.","It is! Nobody else gets that.",1,"Ninety pages will be fun to start on.","It’s written. Please don’t scare me.",0],
+["Any fun plans before Friday?","Before Friday? Thesis. Only thesis.",0,"Got something to look forward to after Friday?","Sleeping for two entire days.",1],
+["Sounds like you’ve been running on coffee.","Coffee and vending machine pretzels.",1,"Nice that there’s no deadline pressure.","There is SO much deadline pressure.",0],
+["Three bound copies. It’s getting real.","It really is. I might cry, the good kind.",1,"Is it a group project? That helps.","Just me and ninety pages.",0]]},
+{intro:"My kid’s volcano project is due tomorrow. I found out an hour ago. I just need a couple of pictures printed.",
+q:[["What pictures does the volcano need?","A lava photo and a diagram. That’s it.",1,"How many dozen pictures are we talking?","A couple. Two.",0],
+["What’s left to do tonight?","Build it, paint it, label it. Oh boy.",1,"Is the painting already dry?","There is no painting yet. I just found out.",1],
+["Have you two been working on this for weeks?","I found out an hour ago.",0,"Is your kid helping with the build?","She’s in charge of glitter. Heaven help me.",1],
+["Is it due next week?","Tomorrow. Eight a.m.",0,"What would save you the most time tonight?","Not having to make a second trip.",1]],
+c:[["An hour’s notice. You’re a hero for trying.","Thank you. I feel like a mess.",1,"It’s great your kid plans so far ahead.","She told me an hour ago.",0],
+["Sounds like a long night at your house.","Very long. There’ll be cereal for dinner.",1,"Relaxing evening ahead?","Volcano. Due tomorrow.",0],
+["Is your kid excited about the science fair next month?","It’s a project, and it’s tomorrow.",0,"Volcanoes are a great pick, at least.","She’s thrilled about the lava part.",1],
+["Bet it’ll feel good once it’s turned in.","I’ll celebrate by going to bed.",1,"You must be glad the hard part’s done.","I haven’t started the hard part.",0]]},
+{intro:"I haven’t owned a printer in years. I’m putting together a gaming setup, and I sit for hours.",
+q:[["What matters most in your setup?","Comfort and clean cables.",1,"Which printer fits your setup?","No printer. Not for years.",0],
+["How long are your sessions, usually?","Six hours on a good Saturday.",1,"How does your back hold up after that?","Badly. A good chair is the whole point.",1],
+["What do you like to print for game nights?","Nothing. I don’t own a printer.",0,"What happens on game night, then?","Four of us online, yelling.",1],
+["Just a quick-use corner for a few minutes a day?","Hours. I said I sit for hours.",0,"What’s bugging you about the setup now?","Cable spaghetti under the desk.",1]],
+c:[["Building a setup from scratch sounds fun.","It’s the best. I’ve planned it for months.",1,"Fun to finally get that printer going?","I don’t have one, and I’m happy.",0],
+["Hours in that seat. You’ve earned a comfy one.","Right? My spine agrees.",1,"Nice to have a hobby that keeps you on your feet.","It’s very much a sitting hobby.",0],
+["Do you miss having a printer around?","Not even slightly.",0,"Paperless sounds pretty freeing.","It is. No jams, ever.",1],
+["Got friends waiting on you to get online?","Yeah, they’ve been texting all day.",1,"Do you mostly play solo, offline?","Online with friends. That’s the fun.",0]]},
+{intro:"I manage an office of twelve. We print all day, toner runs out constantly and the pens keep vanishing.",
+q:[["How often are you reordering toner?","Every few weeks, usually in a panic.",1,"Does one cartridge last you the year?","I wish. A few weeks, tops.",0],
+["What happens when you run out mid-day?","Twelve people come to my desk at once.",1,"Do you keep any backup on the shelf?","Not enough. That’s why I’m here.",1],
+["Since it’s just you, how much do you print?","Twelve of us. All day.",0,"Who does the ordering for your team?","Me. Only me. Forever me.",1],
+["Has going paperless cut your printing way down?","We print all day long.",0,"What eats the most paper over there?","Reports. Stacks before every meeting.",1]],
+c:[["Keeping twelve people stocked is a real job.","Finally, someone who understands.",1,"Must be peaceful, working by yourself.","There are twelve of them.",0],
+["The great pen mystery continues, huh?","I have suspects.",1,"Nice that your supplies stay put.","The pens vanish daily.",0],
+["Sounds like things move fast over there.","Nonstop. This errand is my break.",1,"Slow day at the office, then?","There’s no such thing.",0],
+["Bet they’re glad you never run out.","We run out constantly.",0,"I hope somebody over there thanks you.","Once. In March. I remember it.",1]]},
+{intro:"I’m printing photos for my twelve grandkids. Every holiday I mail them out, because I like holding real pictures.",
+q:[["Which grandkid moments are you printing this time?","The holiday pageant and a very muddy dog.",1,"Are these pictures for your own two grandkids?","Twelve, dear. Twelve!",0],
+["How many copies does a holiday mailing take?","One set per grandchild. It adds up.",1,"Do you run short on ink partway through?","Every time. Always the color.",1],
+["Would you like to just text them instead?","I like holding real pictures.",0,"What do they do with the pictures you mail?","They go right up on the fridge.",1],
+["Do you only print on birthdays?","Every holiday too, I said.",0,"What’s the next mailing you’re planning?","Valentine’s. I start early.",1]],
+c:[["Twelve grandkids! Your holidays must be lively.","Loud and wonderful.",1,"A quiet family must be nice.","With twelve grandkids? Ha!",0],
+["Mailing real pictures is such a kind thing.","They keep every one. Makes my year.",1,"Isn’t it great everything’s on phones now?","I like holding them.",0],
+["Bet your mail carrier knows you well.","By name. I give him cookies.",1,"Do you ever wish you had someone to send them to?","I have twelve someones.",0],
+["Do you miss printing photos like you used to?","I still do, every holiday.",0,"Sounds like you’re the family historian.","I suppose I am. I like that.",1]]},
+{intro:"I plan weddings, and I’ve got three this month. Programs, signs, seating charts, about two hundred guests each.",
+q:[["How are you getting all those programs printed?","Myself, late at night.",1,"Are your couples printing their own programs?","No, that’s all on me.",1],
+["How’s the one wedding this month coming along?","Three. There are three.",0,"Which one’s keeping you up at night?","The one that changes the seating daily.",1],
+["How often do the seating charts change?","Constantly, so I reprint constantly.",1,"Once they’re printed, you’re all done?","Never. Somebody’s uncle always moves.",0],
+["Are these small, backyard-sized weddings?","Two hundred guests each!",0,"What would hurt most to run out of?","Ink at 11 p.m. Or cardstock.",1]],
+c:[["Three in one month. How are you still standing?","Iced coffee and comfortable shoes.",1,"Nice to have an easy month.","Three weddings is not easy.",0],
+["Six hundred guests total. That’s a lot of names.","And I’ve spelled every one.",1,"Intimate little guest lists are sweet.","Two hundred apiece isn’t little.",0],
+["Congratulations on your big day!","Not mine. I plan them.",0,"You must see some beautiful moments.","The first dance gets me every time.",1],
+["Making signs sounds like the relaxing part.","Not at midnight, three times over.",0,"You’re holding a lot of big days together.","Thank you. I really am.",1]]},
+{intro:"I’ve got an open house Sunday. My old flyers looked sad, and I list a new home every couple of weeks.",
+q:[["What should the new flyers do that the old didn’t?","Look bright, with big photos.",1,"Want more just like your last flyers?","The sad ones? No!",0],
+["How many visitors are you planning for Sunday?","Forty, if the weather holds.",1,"Will each of them get a flyer?","Every one, plus extras for neighbors.",1],
+["Is this your only listing this year?","One every couple of weeks.",0,"How much printing does each listing take?","A hundred flyers and a stack of forms.",1],
+["Is the open house a few months out?","It’s Sunday.",0,"What’s still on the list before Sunday?","Flyers, signs and fresh cookies.",1]],
+c:[["Here’s hoping for a big turnout Sunday.","Fingers and toes crossed.",1,"Enjoying a free weekend?","Open house. Sunday.",0],
+["A new listing every couple of weeks is hustle.","It never stops. I kind of love it.",1,"Must be nice when the market’s asleep.","I’m listing constantly.",0],
+["Those last flyers were a hit, I bet.","I just called them sad.",0,"A fresh flyer design feels like a fresh start.","It really does. New year, new flyers.",1],
+["Do you bake for your open houses?","Cookies every time. It sells homes.",1,"Are you keeping it simple and skipping extras?","I fuss. Fussing sells.",0]]},
+{intro:"I run a two-week food drive. Five drop-off spots, lots of sign-up sheets, and every penny counts.",
+q:[["How are you keeping five drop-off spots stocked?","Lots of driving and lots of printed sheets.",1,"Is one drop-off spot enough for you?","We have five.",0],
+["How often do the sign-up sheets get replaced?","Every couple of days. They fill fast.",1,"Do you print those yourself?","Yes, on my own printer.",1],
+["Would you like premium paper for those sheets?","Every penny counts, remember.",0,"Where does the budget get tightest?","Ink and paper, honestly.",1],
+["Is this a one-day event?","It runs two weeks.",0,"How do people hear about the drive?","Flyers at every church and school.",1]],
+c:[["Two weeks of organizing is a real gift.","It’s worth it. We fed 300 families.",1,"Glad it’ll be over by tonight?","It runs two weeks.",0],
+["Five locations. You must know this whole town.","Every back road.",1,"Nice that money’s no worry for a drive.","Every penny counts.",0],
+["I’d like to drop off some cans.","Oh, bless you. The library box is closest.",1,"Did you get all your sheets done online?","They’re paper. People like to sign.",0],
+["Is it a family business?","It’s a volunteer food drive.",0,"Do you have good volunteers helping?","A few gems. One brings donuts.",1]]},
+{intro:"I just got off a twelve-hour night shift. I want pens that don’t vanish and a planner for my shifts. Nothing to print.",
+q:[["How do you keep track of your shifts now?","Sticky notes. It’s not working.",1,"Would you like to print out your schedule?","Nothing to print, thanks.",0],
+["What happens to your pens at work?","Doctors. Doctors happen.",1,"Do you want one that stays on your badge?","Yes, that’s the dream.",1],
+["Are you just heading in to work?","I just got off. Twelve hours.",0,"What’s next for you this morning?","Bed. Blackout curtains.",1],
+["What do you usually print at home?","Nothing. Truly.",0,"What would make the planner work for you?","Big boxes for nights in a row.",1]],
+c:[["Twelve hours overnight. You must be wiped.","So wiped. Thank you for seeing it.",1,"Ready to start your day?","I’m ending it.",0],
+["Thank you for looking after people all night.","That’s really nice to hear.",1,"A quiet desk job sounds restful.","I’m on my feet all night.",0],
+["Any big errands after this?","Only one. My pillow.",0,"Sleep well once you get there.","I plan to. Ten hours.",1],
+["Printing anything fun this week?","Not a single page.",0,"A fresh planner is a nice little treat.","It’s the small things.",1]]}];
+let slots=(C,m,rows)=>{C.slots=C.slots||{};return C.slots[m]=C.slots[m]||rows.map((r,i)=>({i,at:0})).sort(()=>Math.random()-.5)};
+function listen(m){const rows=CONVO[WHO.indexOf(C.w)][m],list=slots(C,m,rows).filter(s=>s.at<rows[s.i].length).map(s=>{const[line,reply,good]=rows[s.i].slice(s.at,s.at+3);
+return[line,()=>{s.at+=3;say(line,'me');say(reply);
+if(good){if(m=='q')C.known=true;meterUp(C.k=='chatty'&&m=='c'?12:9);hit(2)}else{meterUp(-10);if(hit(m=='q'?-13:-10))return}
+listen(m)}]});
+if(C.upset)list.unshift(["Sorry about your wait earlier.",()=>{C.upset=false;say("Sorry about your wait earlier.",'me');say("Thank you. I appreciate that.");meterUp(22);hit(3);listen(m)}]);
+screen(list,true)}
+askMenu=()=>listen('q');talkMenu=()=>listen('c');
+const coreRoot=root;root=()=>{init();if(!C.intro){C.intro=true;say(CONVO[WHO.indexOf(C.w)].intro)}coreRoot()};menu=root;
 </script>
 </body></html>
