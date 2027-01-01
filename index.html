@@ -2779,7 +2779,7 @@ window.monsterRound=function(done,practice,part,floorPick,formPick){const rk=pra
  const tally=Object.values(CR.closerTally||{}).reduce((a,t)=>[a[0]+t.beat,a[1]+t.lost],[0,0]),rec=CR.closer;
  const form=formPick||(fl==5&&(tally[0]||tally[1])?(tally[0]>=tally[1]?'ghost':'demon'):rec?(rec.beat?'ghost':'demon'):'demon'),ghost=form=='ghost',PO=POSSESS[form],ally=fl==5&&ghost;
  const closerName=fl==5?(window.brFloors?.[5].closer.name||NAMES[5]):(rec&&rec.floor==fl?rec.name:NAMES[fl]);
- const fast=(1+rk*.07)*(ghost?1:1.1),maxHp=M.final?7:5;
+ const fast=(1+rk*.07)*(ghost?1:1.1),maxHp=(M.final?7:5)+(window.printUp?.('armor')||0);
  const el=document.body.appendChild(document.createElement('div'));el.id='mb';el.style.cssText='position:fixed;inset:0;z-index:8;background:#0a0618;padding-top:calc(env(safe-area-inset-top,0px) + 30px);display:flex';
  const cv=el.appendChild(document.createElement('canvas'));cv.style.cssText='width:100%;height:100%;touch-action:none;user-select:none';const g=cv.getContext('2d');
  const S={phase:'intro',page:0,pt:0,it:0,t:0,t2:0,x:180,aim:180,hp:maxHp,hits:0,p:0,hurt:[0,0,0,0,0,0],seg:M.segs,mode:'wave',mt:6.5,spawn:1,ai:0,n:0,shots:[],bits:[],inv:0,shake:0,flash:0,boss:0,roar:0,prog:0,ring:1.9,valve:1,memo:[],holding:null,swipe:null,flip:0,flipCool:9,ox:0,msg:'Drag to move. Dodge!',mm:4,banner:null,stars:0,won:false,beat:0,bt:0,time:0,keys:{},grab:null};
@@ -2810,7 +2810,7 @@ window.monsterRound=function(done,practice,part,floorPick,formPick){const rk=pra
  function open_(){S.mode='open';S.mt=Math.max(3.8,5.4-rk*.2);S.prog=0;S.ring=1.9;S.shots.length=0;S.grab=null;S.holding=null;S.swipe=null;S.valve=Math.random()*3|0;memos();S.flip=0;say2(PHASE[S.p].how,9);note(880,.1,.12,'square');later(110,()=>note(1320,.2,.12,'square'))}
  function wave(){S.mode='wave';S.mt=6+Math.min(2,S.p)*.6;S.spawn=.8;S.ox=0;S.grab=null;S.holding=null;say2(S.hp<3?'Careful! Dodge!':'Dodge!',2)}
  const SPOT={jam:[180,262],toner:[272,168],ring:[180,314],swipe:[180,230],hold:[300,300],valve:[180,320],feed:[180,226]},VALVES=[[66,312],[180,340],[294,312]],spotAt=()=>{const s=PHASE[S.p].spot;return s=='valve'?VALVES[S.valve]:SPOT[s]};
- function gain(n){if(S.mode!='open'||S.phase!='play')return;S.prog=Math.max(0,S.prog+n);if(n>0){const[x,y]=spotAt();burst(x+S.ox,y,PHASE[S.p].c,6,130);S.shake=.08}if(S.prog>=.999)strike()}
+ function gain(n){if(S.mode!='open'||S.phase!='play')return;S.prog=Math.max(0,S.prog+(n>0?n*(1+.14*(window.printUp?.('tool')||0)):n));if(n>0){const[x,y]=spotAt();burst(x+S.ox,y,PHASE[S.p].c,6,130);S.shake=.08}if(S.prog>=.999)strike()}
  function strike(){const[x,y]=spotAt();S.boss=.9;S.shake=.6;S.flash=.2;S.seg--;S.hurt[S.p]++;S.prog=0;roar();snd('cash');burst(x+S.ox,y,PHASE[S.p].c,26,260);burst(180,220,'#fff',10,220,true);
   if(S.seg<=0){if(S.p>=last)return finish(true);S.p++;S.seg=M.segs;S.ai=0;if(M.final&&S.p==3){S.hp=Math.min(maxHp,S.hp+3);say_('Fine. I will do it myself.',.5,.85)}if(M.final&&S.p==5)say_(ally?'Now! Together!':'Nobody leaves.',.2,.7);
    banner(M.final&&S.p==3?'THE SUIT':'PHASE '+(S.p+1),PHASE[S.p].n,2);S.mode='wave';S.mt=7;S.spawn=2;S.ox=0;S.shots.length=0;say2(M.final&&S.p==3?'You catch your breath. +3 hearts':'Dodge!',2.5)}else wave()}
@@ -4023,7 +4023,7 @@ window.backroomRound=function(done,practice,part,floor){
  for(const ev of shuf(EVENTS).slice(0,3+(Math.random()*2|0))){if(k>=rest.length)break;rest[k++].event=ev}
  // the printer sits wherever the first hallway is actually open
  const home=m[12][1]?{x:2.4,z:13.5,px:2.65,pz:13.5,a:0}:{x:1.5,z:12.6,px:1.5,pz:12.25,a:-PI/2};
- const S={phase:'movie',mt:0,t:0,left:LIMIT,x:1.5,z:13.5,a:home.a,got:[0,0,0],composure:100,wrong:0,seen:[],where:null,room:null,rt:0,beat:0,state:'back',sub:'',subT:0,slam:null,flash:0,dark:0,face:0,closer:null,cool:8,beats:[],ann:0,heave:0,won:false,stars:0,et:0,opened:0,scared:false,note:'',noteT:0,step:0,ring:0,reports:[],prize:null,joy:null,keys:{},note_:null,reading:null,chase:0,ambient:14,choice:null,ending:null};
+ const S={phase:'movie',mt:0,t:0,left:LIMIT+20*(window.printUp?.('key')||0),x:1.5,z:13.5,a:home.a,got:[0,0,0],composure:100,wrong:0,seen:[],where:null,room:null,rt:0,beat:0,state:'back',sub:'',subT:0,slam:null,flash:0,dark:0,face:0,closer:null,cool:8,beats:[],ann:0,heave:0,won:false,stars:0,et:0,opened:0,scared:false,note:'',noteT:0,step:0,ring:0,reports:[],prize:null,joy:null,keys:{},note_:null,reading:null,chase:0,ambient:14,choice:null,ending:null};
  // one page of the Closer's log lies somewhere in the halls
  {const read=(CR.brNotes||=[[],[],[],[],[],[]]).flatMap((a,f)=>a.map(i=>f*3+i)),next=[...Array(18).keys()].find(i=>!read.includes(i));if(next!=null){const open=[];for(let z=1;z<N-1;z++)for(let x=1;x<N-1;x++)if(!m[z][x]&&Math.hypot(x-1,z-13)>6)open.push([x+.5,z+.5]);const[x,z]=R(open);S.note_={x,z,i:next,w:.34,h:.34}}}
  const noteArt=art(g=>{paper(g,256,400,300,200,-.1);word(g,'LOG',256,340,60,'#a01810')});
@@ -4076,7 +4076,7 @@ window.backroomRound=function(done,practice,part,floor){
  // ───── the clock
  const CALLS=[[200,'The store will be closing in three minutes.'],[120,'The store will be closing in two minutes.'],[60,'The store is closing. Please do not be here.'],[25,'He is counting the registers.']];
  const sight=(x,z)=>{const dx=x-S.x,dz=z-S.z,l=Math.hypot(dx,dz);for(let i=.2;i<l;i+=.2)if(m[Math.floor(S.z+dz*i/l)]?.[Math.floor(S.x+dx*i/l)]!==0)return false;return true},inView=(x,z)=>{const dx=x-S.x,dz=z-S.z,l=Math.hypot(dx,dz)||1;return(dx*Math.cos(S.a)+dz*Math.sin(S.a))/l>.8&&sight(x,z)};
- function stalk(dt){if(S.left>220||S.where)return;const c=S.closer;if(c){if(inView(c.x,c.z)){if(!c.seen){if(CL.time){S.left=Math.max(1,S.left-CL.time);say(`${CL.name} sees you. ${CL.time} seconds are gone.`)}S.composure=Math.max(0,S.composure-CL.drain/2)}c.seen+=dt;c.away=0;if(Math.hypot(c.x-S.x,c.z-S.z)<1.6){S.closer=null;S.cool=14;S.dark=.8;sfx('zap');S.composure=Math.max(0,S.composure-CL.drain)}}else{c.away+=dt;if(c.seen>0&&c.away>.5||c.away>12){S.closer=null;S.cool=6+S.left/22}}return}
+ function stalk(dt){if(S.left>220||S.where)return;const c=S.closer;if(c){if(inView(c.x,c.z)){if(!c.seen){if(CL.time){S.left=Math.max(1,S.left-CL.time);say(`${CL.name} sees you. ${CL.time} seconds are gone.`)}S.composure=Math.max(0,S.composure-CL.drain/2*(1-.22*(window.printUp?.('shoes')||0)))}c.seen+=dt;c.away=0;if(Math.hypot(c.x-S.x,c.z-S.z)<1.6){S.closer=null;S.cool=14;S.dark=.8;sfx('zap');S.composure=Math.max(0,S.composure-CL.drain*(1-.22*(window.printUp?.('shoes')||0)))}}else{c.away+=dt;if(c.seen>0&&c.away>.5||c.away>12){S.closer=null;S.cool=6+S.left/22}}return}
   if((S.cool-=dt)>0)return;const want=2.5+S.left/40;let best=null;for(let z=1;z<N-1;z++)for(let x=1;x<N-1;x++)if(!m[z][x]){const cx=x+.5,cz=z+.5,d=Math.hypot(cx-S.x,cz-S.z);if(d>2.4&&inView(cx,cz)&&(!best||Math.abs(d-want)<Math.abs(best.d-want)))best={x:cx,z:cz,d}}if(best){S.closer={...best,seen:0,away:0};tone(46,40,2.5,.2)}}
  function step(dt){S.t+=dt;S.flash=Math.max(0,S.flash-dt*2.5);S.dark=Math.max(0,S.dark-dt);if(S.face){S.face+=dt;if(S.face>1.9)S.face=0;else if(S.face>.7&&S.face-dt<=.7)sfx('sting')}S.subT-=dt;S.noteT-=dt;
   if(S.phase=='movie'){S.mt+=dt;const cue=(at,f)=>{if(S.mt>=at&&S.mt-dt<at)f()};cue(.3,()=>sfx('print'));cue(3,()=>sfx('chime'));cue(5.8,()=>sfx('door'));cue(6,()=>sfx('creak'));cue(9.2,()=>sfx('sting'));if(S.mt>13.5)start();return}
@@ -4099,7 +4099,7 @@ window.backroomRound=function(done,practice,part,floor){
  function board(o,s){const dx=S.x-s.x,dz=S.z-s.z,l=Math.hypot(dx,dz)||1,rx=-dz/l*s.w/2,rz=dx/l*s.w/2,a=[s.x+rx,s.h,s.z+rz],b=[s.x-rx,s.h,s.z-rz];quad(o,a,b,[b[0],0,b[2]],[a[0],0,a[2]])}
  function render3d(){if(!E)return;const gl=E.gl,d=Math.min(devicePixelRatio||1,1.6),w=c3.clientWidth*d|0,h=c3.clientHeight*d|0;if(c3.width!=w||c3.height!=h){c3.width=w;c3.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(S.phase!='play')return;
   const asp=w/h,warp=1-Math.max(0,60-S.composure)/60*.16*(1+Math.sin(S.t*2.1))/2,fx=(asp<1?1.55:1.6/asp)*warp*(S.where?1.3+Math.min(.3,S.rt*.022):1);gl.uniform3f(E.U.eye,S.x,EYE+(S.keys.ArrowUp||S.joy?Math.sin(S.step*10)*.012:0),S.z);gl.uniform2f(E.U.dir,Math.cos(S.a),Math.sin(S.a));gl.uniform2f(E.U.f,fx,fx*asp);
-  const flick=Math.random()<.012?.35:1,low=S.left<60?.7:1,room=!!S.where,pb=S.room?.id=='pb';gl.uniform1f(E.U.amb,S.dark>0?0:(room?(pb?.2:.48):F.light)*flick*low);gl.uniform1f(E.U.torch,S.dark>0?0:room?(pb?1.15:.85):F.light<.7?.95:.55);gl.uniform2f(E.U.center,1.5,13);gl.uniform1f(E.U.radius,room?99:S.left>160?99:2.5+S.left/160*18);gl.uniform1f(E.U.pool,room?0:1);gl.uniform1f(E.U.heave,S.heave);gl.uniform1f(E.U.t,S.t);gl.uniform3fv(E.U.fogc,F.fog);
+  const flick=Math.random()<.012?.35:1,low=S.left<60?.7:1,room=!!S.where,pb=S.room?.id=='pb';gl.uniform1f(E.U.amb,S.dark>0?0:((room?(pb?.2:.48):F.light)+.035*(window.printUp?.('torch')||0))*flick*low);gl.uniform1f(E.U.torch,S.dark>0?0:(room?(pb?1.15:.85):F.light<.7?.95:.55)*(1+.25*(window.printUp?.('torch')||0)));gl.uniform2f(E.U.center,1.5,13);gl.uniform1f(E.U.radius,room?99:S.left>160?99:2.5+S.left/160*18);gl.uniform1f(E.U.pool,room?0:1);gl.uniform1f(E.U.heave,S.heave);gl.uniform1f(E.U.t,S.t);gl.uniform3fv(E.U.fogc,F.fog);
   for(const b of room?roomGeo:hall)E.draw(b.d,b.c,b.rep,b.emis);
   gl.uniform1f(E.U.heave,0);gl.uniform1f(E.U.pool,0);const list=room?S.sprites:[{x:home.px,z:home.pz,w:.8,h:.8,c:printer},...(S.note_?[{...S.note_,c:noteArt}]:[]),...(S.clue_?[{...S.clue_,c:clueArt}]:[]),...(S.closer?[{...S.closer,w:1.2,h:fl==2?1.7:1.22,c:CL.art}]:[])];
   for(const s of[...list].sort((a,b)=>Math.hypot(b.x-S.x,b.z-S.z)-Math.hypot(a.x-S.x,a.z-S.z))){const o=[];board(o,s);E.draw(new Float32Array(o),s.c)}}
@@ -4764,7 +4764,7 @@ function hub(){load_();if(!M)return newCampaign(),prologue();Camp.on=false;if(M.
  if(M.ch==5&&!M.corp)return movie(Camp.CORP,'L',()=>{M.corp=true;put();hub()});
  const P=cur();slot='c'+P.id;const mid=load('rrCareer',{}).sv;
  card(`<h2 style="margin:0">🎬 Campaign</h2><p style="margin:4px 0"><b>Chapter ${M.ch+1} of 6: ${RANKN[M.ch]}${M.ch==5?' trial shifts':''}</b></p>${M.order.map((id,i)=>{const Q=LIST[id],done_=i<M.pos,known=M.ch>0||i<=M.pos;return`<div style="display:flex;align-items:center;gap:8px;text-align:left;border:3px solid ${i==M.pos?'var(--hi)':'#8884'};border-radius:10px;padding:4px;margin:6px 0;opacity:${i>M.pos?.6:1}"><canvas id=pc${id} width=64 height=64 style="width:56px;background:${Q.color};border-radius:8px;flex:none"></canvas><div style="flex:1"><b>${known?Q.name:'???'}</b><br><small>${known?Q.role+' · '+(M.ch?'':Q.tag+'<br>')+friendLine(id):'Up later'}</small></div><b>${done_?'✔ ':''}${career(id)||''}</b></div>`}).join('')}
- ${btn('go1',mid?`▶ Resume ${P.first}’s shift (customer ${Math.min(4,mid.i+1)} of 4)`:`▶ ${P.first}’s ${M.ch==5?'trial shift':'chapter'}`)}${mid?btn('re1',`Restart this shift (−${REPLAY} points)`):''}${btn('nd0','👀 Preview The Next Day (testing)')}${btn('rs1','Start the campaign over')}${btn('mb','Main menu')}`);$('nd0').onclick=()=>NextDay.start(false);
+ ${btn('go1',mid?`▶ Resume ${P.first}’s shift (customer ${Math.min(4,mid.i+1)} of 4)`:`▶ ${P.first}’s ${M.ch==5?'trial shift':'chapter'}`)}${mid?btn('re1',`Restart this shift (−${REPLAY} points)`):''}${(M.toons||[]).length?btn('tg0','🎞️ Meanwhile… cartoons'):''}${btn('nd0','👀 Preview The Next Day (testing)')}${btn('rs1','Start the campaign over')}${btn('mb','Main menu')}`);$('nd0').onclick=()=>NextDay.start(false);if((M.toons||[]).length)$('tg0').onclick=()=>Camp.gallery();
  M.order.forEach((id,i)=>{if(M.ch>0||i<=M.pos)portrait($('pc'+id),LIST[id],.42,30)});
  $('go1').onclick=()=>mid?resumeShift(P):chapter(P);if(mid)$('re1').onclick=()=>ask(`Start ${P.first}’s shift again? It costs ${REPLAY} points.`,'Restart it',()=>{M.tries++;put();startShift(P)},hub);
  $('rs1').onclick=restartAsk(hub);$('mb').onclick=modeScreen}
@@ -4796,18 +4796,18 @@ function grow(id){useChar(LIST[id]);const P=LIST[id],c=(M.choices||{})[id]||{},g
  gain[P.sig]++;const weak=[...KEYS].sort((a,b)=>CR.s[a]-CR.s[b])[0];gain[(c.stars||0)>=14?'K':weak]++;
  for(const k of KEYS){const was=CR.s[k];CR.s[k]=Math.min(20,was+gain[k]);gain[k]=CR.s[k]-was}saveP();const top=KEYS.filter(k=>c[k]).sort((a,b)=>c[b]-c[a])[0];
  return{gain,why:top?`Leaned on ${SN[top]} at the counter`:'Grew into the job'}}
-function backRoom(){const ch=M.ch;movie(Camp.BACKS[ch],'P',()=>{if(M.back){const grown={};for(const id of IDS)grown[id]=grow(id);M.back=false;M.ch=ch+1;M.pos=0;M.order=shuffle(IDS);M.choices={};M.snap=null;M.promo=grown;put()}promoScreen()})}
+function backRoom(){const ch=M.ch;Camp.huddle(ch,()=>{if(M.back){const grown={};for(const id of IDS)grown[id]=grow(id);M.back=false;M.ch=ch+1;M.pos=0;M.order=shuffle(IDS);M.choices={};M.snap=null;M.promo=grown;put()}promoScreen()})}
 const row=(id,text,n)=>`<div style="display:flex;gap:8px;align-items:center;text-align:left;border:2px solid #8884;border-radius:10px;padding:4px;margin:6px 0"><canvas id=sc${id} width=64 height=64 style="width:56px;background:${LIST[id].color};border-radius:8px;flex:none"></canvas><div style="flex:1"><b>${n!=null?n+'. ':''}${LIST[id].name}</b> · ${career(id)} pts<br><small>${text}</small></div></div>`;
 const ranked=()=>[...IDS].sort((a,b)=>career(b)-career(a)||(M.res[b].at(-1)?.pts||0)-(M.res[a].at(-1)?.pts||0));
 function promoScreen(){Camp.on=false;const order=ranked(),grown=M.promo;
  card(`<h2 style="margin:0">🎉 Promoted to ${RANKN[M.ch]}</h2><p style="margin:4px 0">All four move up.${M.ch==5?' Next: the trial shifts for the keys.':''}</p>${order.map((id,i)=>{const w=grown[id];return row(id,`${KEYS.filter(k=>w.gain[k]).map(k=>`+${w.gain[k]} ${SN[k]}`).join(', ')||'Stats maxed out'}. ${w.why}.<br>${friendLine(id)}`,i+1)}).join('')}
- ${btn('nx1',`▶ On to the ${RANKN[M.ch]} chapter`)}${btn('br1','Watch the Back Room again')}${btn('mb','Main menu')}`);
- IDS.forEach(id=>portrait($('sc'+id),LIST[id],.42,30));$('nx1').onclick=()=>{M.promo=null;put();hub()};$('br1').onclick=()=>movie(Camp.BACKS[M.ch-1],'P',promoScreen);$('mb').onclick=modeScreen}
-function finish(){const winner=ranked()[0],saved=IDS.filter(id=>M.res[id].find(r=>r.ch==5)?.good).length>=2;M.final={winner,saved};M.back=false;put();movie(Camp.ending(winner,saved),winner,finalScreen)}
+ ${btn('nx1',`▶ On to the ${RANKN[M.ch]} chapter`)}${btn('br1','Watch the closing huddle again')}${btn('tg1','🎞️ Meanwhile… cartoons')}${btn('mb','Main menu')}`);
+ IDS.forEach(id=>portrait($('sc'+id),LIST[id],.42,30));$('tg1').onclick=()=>Camp.gallery();$('nx1').onclick=()=>{M.promo=null;put();hub()};$('br1').onclick=()=>Camp.huddle(M.ch-1,promoScreen,true);$('mb').onclick=modeScreen}
+function finish(){const winner=ranked()[0],saved=IDS.filter(id=>M.res[id].find(r=>r.ch==5)?.good).length>=2;M.final={winner,saved};M.back=false;put();movie(Camp.ending(winner,saved),winner,()=>Camp.toon(5,finalScreen))}
 function finalScreen(){Camp.on=false;const{winner,saved}=M.final,order=[winner,...ranked().filter(x=>x!=winner)],W=LIST[winner];
  card(`<h2 style="margin:0">🔑 ${W.name} gets the keys</h2><p style="margin:4px 0">${saved?'The store is saved.':'The store has ninety days. Two good trial shifts would have saved it outright.'}</p>${order.map((id,i)=>row(id,`Shifts ${shiftPts(id)} · friendships ${fpts(id)}<br>${friendLine(id)}${i?`<br><i>${Camp.OUTCOME[id]}</i>`:''}`,i+1)).join('')}
- ${btn('nd1',M.epi?.done?'☀️ Play The Next Day again':M.epi?'☀️ Continue The Next Day':'☀️ The next day…')}${btn('br1','Watch the ending again')}${btn('rs1','Play a new campaign')}${btn('mb','Main menu')}`);
- IDS.forEach(id=>portrait($('sc'+id),LIST[id],.42,30));$('nd1').onclick=()=>NextDay.start(true);$('br1').onclick=()=>movie(Camp.ending(winner,saved),winner,finalScreen);$('rs1').onclick=restartAsk(finalScreen);$('mb').onclick=modeScreen}
+ ${btn('nd1',M.epi?.done?'☀️ Play The Next Day again':M.epi?'☀️ Continue The Next Day':'☀️ The next day…')}${btn('br1','Watch the ending again')}${btn('tg1','🎞️ Meanwhile… cartoons')}${btn('rs1','Play a new campaign')}${btn('mb','Main menu')}`);
+ IDS.forEach(id=>portrait($('sc'+id),LIST[id],.42,30));$('nd1').onclick=()=>NextDay.start(true);$('br1').onclick=()=>movie(Camp.ending(winner,saved),winner,finalScreen);$('tg1').onclick=()=>Camp.gallery();$('rs1').onclick=restartAsk(finalScreen);$('mb').onclick=modeScreen}
 // ───── story films
 const L_=id=>LIST[id].look;
 function movie(scenes,theme,done){const el=document.body.appendChild(document.createElement('div'));el.id='cm';el.style.cssText='position:fixed;inset:0;z-index:12;background:#000;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 30px) 0 6px';
@@ -4913,9 +4913,10 @@ const NPC={
  mgr:[{skin:1,hair:4,style:0,face:1},'#22242c'],mom:[{skin:1,hair:1,style:2,face:1},'#6b2f8a'],dm:[{skin:2,hair:4,style:2,face:1},'#1f3a5f'],
  graves:[{skin:0,hair:0,style:0,face:2},'#101014'],doc:[{skin:0,hair:4,style:3,face:1},'#f2f2f6'],penn:[{skin:1,hair:1,style:0,face:1},'#6a7a2a'],
  crew:[{skin:3,hair:0,style:2,face:0},'#c8102e'],kid:[{skin:2,hair:2,style:1,face:0},'#c8102e'],suit1:[{skin:3,hair:4,style:0,face:1},'#3a3f52'],suit2:[{skin:1,hair:3,style:2,face:0},'#4a2f52'],
+ dee:[{skin:1,hair:2,style:3,face:0},'#4a6a9a'],marlow:[{skin:0,hair:4,style:1,face:1},'#3a3d48'],sal:[{skin:2,hair:3,style:1,face:0},'#1f7a8a'],subject:[{skin:0,hair:0,style:0,face:0},'#c8102e'],
  rival:[{skin:1,hair:2,style:3,face:0},'#1f4aa8'],guy:[{skin:2,hair:0,style:0,face:0},'#2f6fdb']};
 const SPOTS={1:[[180,300,1.5]],2:[[100,345,1.15],[262,345,1.15]],3:[[70,370,.9],[180,370,.9],[290,370,.9]],4:[[54,385,.7],[138,385,.7],[222,385,.7],[306,385,.7]]};
-const EDGE={KAI:'#c77dff',DUTCH:'#ffb52e',TASHA:'#7dffab',OWEN:'#9fe8ff',GRAVES:'#ff5d73',MOM:'#ff9ad5','DR. INKWELL':'#8affc0',DM:'#ffd23f'};
+const EDGE={KAI:'#c77dff',DUTCH:'#ffb52e',TASHA:'#7dffab',OWEN:'#9fe8ff',GRAVES:'#ff5d73',MOM:'#ff9ad5','DR. INKWELL':'#8affc0',MARLOW:'#ff9a9a',SAL:'#7de8e8',DM:'#ffd23f'};
 // a scene: where it is, what is said, who stands there, and the props
 function S(bg,say,o={}){return{bg,say,name:o.name,title:o.title,sub:o.sub,edge:o.edge||EDGE[o.name],draw(g,t,lt){
  const cast=o.cast||[],low=o.paper||o.sign,spots=low?cast.map((_,i)=>[cast.length==1?180:cast.length==2?100+i*160:54+i*84,420,.72]):SPOTS[cast.length]||[];
@@ -4953,6 +4954,7 @@ S2:[T('S','Team Lead','anime','Team Lead. Kai now has a party member: a new hire
  S('anime','Junie made a sale. Kai cheered louder than at any video game, and did not even notice.',{cast:['kid','S'],items:['🎉']})],
 L2:[T('L','Team Lead','warehouse','Somebody up the chain handed Dutch the crew. He tried to hand it back. Twice.',{items:['📋']}),
  S('warehouse','You know why I left the last place? A stack fell. I said it was me so a kid would keep his job.',{name:'DUTCH',cast:['L','kid']}),
+ S('action','One of the Liquid Assets drivers watched him the whole time. Dutch knows that face. Her name is Sal.',{cast:['sal','L'],items:['🚚']}),
  S('warehouse','We know. We called over there. You think we hand a forklift to just anybody?',{name:'CREW LEAD',edge:'#7dffab',cast:['crew','L']}),
  S('action','The crowds are not random. Doors open, trucks land, a hundred coupons show up in the same minute. Somebody is conducting this.',{paper:['CALL SHEET','7:00 trucks · 7:05 coupons','7:10 power “issue”','Approved: L.G.'],cast:['L']})],
 C2:[T('C','Team Lead','register','They made Tasha a captain again. She said it was just a scheduling thing, then laminated the schedule.',{items:['©️']}),
@@ -4967,6 +4969,7 @@ P2:[T('P','Team Lead','dark','Owen trains the new day hire. Rule one: do not let
 S3:[T('S','Supervisor','anime','Supervisor. The vest is the same. The way people look at it is not.',{items:['👑']}),
  S('aisle','My kid used to talk to the television more than to me. Look at you, asking a stranger about her grandchildren.',{name:'MOM',cast:['mom','S']}),
  S('aisle','The difficult customers show up with fresh scripts. The ink is still wet, and it glows a little.',{cast:['S'],items:['📜','🟢']}),
+ S('aisle','The store speakers click on. A woman’s voice. Do you even know whose store you learned in?',{cast:['S'],items:['📢']}),
  S('anime','They rehearse. I listen. Their script has no page for someone who actually cares. That is my new special move.',{name:'KAI',cast:['S'],items:['💚']})],
 L3:[T('L','Supervisor','warehouse','Dutch runs receiving now. His first rule is written on the wall: nobody lifts alone.',{sign:['NOBODY LIFTS ALONE','Yes, that includes you, Dutch']}),
  S('action','At midnight a van with no plates tried to drop a crate at the back door. Dutch was waiting, dramatically.',{cast:['L','guy'],items:['📦']}),
@@ -4983,10 +4986,12 @@ P3:[T('P','Supervisor','dark','Owen stopped calling Dr. Inkwell. Dr. Inkwell kee
 // ───── Manager
 S4:[T('S','Manager','anime','Manager. Kai has keys to the office, the cash room and, disappointingly, no treasure vault.',{items:['🔑']}),
  S('room','In the back of a filing cabinet is a binder from Store 0412. The best selling notes Kai has ever read.',{items:['📘'],cast:['S']}),
- S('room','“Never fake it with a customer. They can always tell.” Signed, Lowell Graves.',{paper:['STORE 0412 · SALES BINDER','“Never fake it with a','customer. They can','always tell.” L. Graves'],cast:['S']}),
- S('anime','He was good. He was really good. What happens to a person to turn that into this?',{name:'KAI',cast:['S']})],
+ S('room','“Never fake it with a customer. They can always tell.” Signed, M. Crane. The coach.',{paper:['STORE 0412 · SALES BINDER','“Never fake it with a','customer. They can','always tell.” M. Crane'],cast:['S']}),
+ S('anime','She was good. She was really good. What happens to a person to turn that into coaching people to say no?',{name:'KAI',cast:['S']}),
+ S('dark','Somewhere else, Marlow Crane uncaps a red pen and does not write anything for a long time.',{cast:['marlow'],items:['🖊️']})],
 L4:[T('L','Manager','warehouse','The man who worked alone now has fourteen people on a group chat called Dutch’s Problem.',{items:['💬']}),
  S('warehouse','You said you would leave when it stopped being one shift.',{name:'CREW LEAD',edge:'#7dffab',cast:['crew','L']}),
+ S('warehouse','Sal used to say that about our dock. Then I left without saying anything at all.',{name:'DUTCH',cast:['L','sal']}),
  S('action','Yeah. I lost count.',{name:'DUTCH',cast:['L'],boom:['HE STAYS',.8]}),
  S('warehouse','Across town, a black car idles by the loading dock. The man inside used to unload trucks too.',{cast:['graves','L']})],
 C4:[T('C','Manager','register','Her old high school called. They need a coach. Good pay, summers off, no coupons.',{items:['📱']}),
@@ -4994,14 +4999,17 @@ C4:[T('C','Manager','register','Her old high school called. They need a coach. G
  S('register','I will coach Saturdays. The rest of the week I have a team.',{name:'TASHA',cast:['kid','C','crew']}),
  S('field','Enjoy it, Brooks. There will not be a cashier left to coach after the championship.',{name:'COMMISSIONER',edge:'#ff5d73',cast:['penn','C']})],
 P4:[T('P','Manager','dark','Deep behind the supply closet, Owen found a photograph.',{items:['🖼️']}),
- S('dark','Dr. Inkwell shaking hands with a young manager in a red vest. The manager is smiling. On the back: “Subject One.”',{cast:['doc','graves'],items:['🤝']}),
- S('room','They closed his store over one bad spreadsheet. I had fixed every machine he owned. I could not fix that.',{name:'DR. INKWELL',cast:['doc','P']}),
- S('dark','So you fixed him into this. You were my friend on nights. I hope some of that was real.',{name:'OWEN',cast:['P'],face:1})],
+ S('dark','Dr. Inkwell shaking hands with a young manager in a red vest. On the back: “Subject One.” It is not Graves. It is the man who still closes up in the Backroom.',{cast:['doc','subject'],items:['🤝']}),
+ S('room','He stayed late every night. I only made sure he never had to leave.',{name:'DR. INKWELL',cast:['doc','P']}),
+ S('room','Graves I did not have to change. I told him nobody would ever thank him for anything. That was enough.',{name:'DR. INKWELL',cast:['doc','graves']}),
+ S('dark','So you did something to both of them. You were my friend on nights. I hope some of that was real.',{name:'OWEN',cast:['P'],face:1})],
 // ───── Store Manager trial shifts
 S5:[T('S','Store Manager','anime','The trial shift. Kai keeps the deck in one pocket and a binder from Store 0412 in the other.',{items:['🃏','📘']}),
  S('aisle','No save points today. If I blow it, real people lose this place.',{name:'KAI',cast:['S']}),
+ S('aisle','Marlow Crane is here in person, long coat and red pen. She takes a seat by the register to watch.',{cast:['marlow','S']}),
  S('anime','No more quests. Just one customer at a time, and the truth.',{name:'KAI',cast:['S'],boss:1,boom:['FINAL BOSS',.9]})],
 L5:[T('L','Store Manager','action','Black Friday rules apply. Graves is not sending anybody this time. He is coming himself.',{cast:['L','graves']}),
+ S('warehouse','A text from a number he never saved: he’s coming himself. Be careful. S.',{cast:['L'],items:['📱']}),
  S('warehouse','Orders, boss?',{name:'CREW LEAD',edge:'#7dffab',cast:['crew','L','kid']}),
  S('action','Nobody lifts alone. Nobody leaves alone. Open the doors.',{name:'DUTCH',cast:['L'],face:2,boom:['LOCK AND LOAD',1]})],
 C5:[T('C','Store Manager','field','The Checkout Bowl championship. The Self-Checkouts. Second half. Winner keeps the registers.',{items:['🏆']}),
@@ -5045,14 +5053,19 @@ const KEYSAY={
  L:['DUTCH','Seven warehouses, and I never once asked for the keys. Don’t make it weird.','The door to Dutch’s office does not close. He took it off the hinges the first morning.','🚚'],
  C:['TASHA','I thought the best thing I would ever captain was behind me.','The state trophy moved into the office. Next to it sits a smaller one made from a barcode scanner.','🏆'],
  P:['OWEN','I liked nights because nobody looked at me. I think I can do mornings now.','Owen keeps one chipped mug on his desk. Some nights the repair shop calls, and some nights he answers.','☕']};
+const RIVAL={S:['Marlow Crane mailed a binder with every page blank. Kai put it on the shelf by the register.',{cast:['marlow','S']}],
+ L:['Sal Moreno drives for the store now. She says hello when she arrives, and goodbye when she goes.',{cast:['sal','L']}],
+ C:['Commissioner Pennington lost his league. He was last seen asking a grocery store how to bag eggs.',{cast:['penn','C']}],
+ P:['Dr. Inkwell has not been seen. His mug turned up washed, on Owen’s desk.',{cast:['P'],items:['☕']}]};
 C.ending=(id,saved)=>{const[name,line,later,prop]=KEYSAY[id],others=four.filter(x=>x!=id);return[
  S('office','The scores came in. Corporate did not need another six hours.',{title:'THE KEYS',cast:['dm',id],items:['🔑']}),
  S('day',line,{name,title:'STORE MANAGER',sub:LIST[id].name.toUpperCase(),cast:[id],items:['🔑']}),
  saved?S('office','Graves read the numbers twice. Then he tore up his own offer, and stood there holding the pieces.',{cast:['graves'],items:['📄','✂️'],boom:['STORE SAVED',1.2]})
       :S('office','It was too close to call it a victory. Corporate gave the store ninety more days to prove it.',{sign:['90 DAYS','The offer stays on the table'],signColor:'#8a6a1a',cast:['graves',id]}),
- saved?S('day','The DM had one more form: a job application for a very tired former manager. He took a pen.',{cast:['dm','graves']})
+ saved?S('day','He left the pieces on the desk, put on his hat, and walked out without a word.',{cast:['graves']})
       :S('day','Graves says he can wait. The four of them say they are not going anywhere.',{cast:others.concat(id),face:2}),
  S('room',later,{cast:[id],items:[prop]}),
+ S('break',...RIVAL[id]),
  S('break','Friday night. One break table, four people and a box of very new donuts.',{title:saved?'IT’S DEPOT TIME':'TO BE DEFENDED',cast:four,items:['🍩']})]};
 C.OUTCOME={S:'Kai runs the sales floor and has trained eleven people to ask one good question.',L:'Dutch runs receiving. Nobody has lifted alone since.',C:'Tasha runs the front end and coaches on Saturdays.',P:'Owen runs the print shop. The machines mostly behave.'};
 })();
@@ -5390,16 +5403,16 @@ const DONE={S:['My shift is in the books. Bards will sing of the three-ream case
  C:['Finished mine. I’d call that a win. Your turn.','Mine got away from me. I’ll get it back next time.'],
  P:['I finished. It went all right. I wrote down what worked.','Mine was bad. I wrote down why, if anyone wants it.']};
 const LATER={ // not on the floor yet today, one line per chapter
- S:['I’m up later. I have prepared forty opening lines and one of them is normal.','My shift’s later. Junie wants to watch. No pressure at all.','I’m up later. I’ve been practicing listening. It is very quiet.','I’m on later. Mom says she might drop by. Send help.','My shift’s later. I’ve read the binder again. He underlined things.','I’m on after you. Whatever you need, I’ve got it.'],
- L:['I’m on later. Truck’s due at some hour it isn’t supposed to be.','My turn’s later. The crew keeps asking me things. As if I know things.','I’m up later. I made a schedule. Somebody else’s truck will ignore it.','Later for me. Nobody lifts alone, so nobody’s starting without me.','I’m on later. Fourteen people already texted to ask if I’ve eaten.','I’m after you. Tell me where to stand.'],
- C:['I’m on later. I’m not nervous. I’ve retied this apron six times for fun.','My shift’s later. Kyle from the Scrubs came in to stare at our lanes.','Up later. Huddle before the rush, and yes, that includes you.','I’m later. My knee says rain. My knee is usually right.','I’m on later. The old school called again. I let it ring.','I’m behind you all the way. Literally, I’ve got lane two.'],
- P:['I’m on tonight. The printer knows. I can tell.','My shift’s later. Dr. Inkwell says he’ll stop by. He usually brings coffee.','I’m on later. I brought the mug. I’m not drinking from it.','Later. He’ll be there. I haven’t decided what to say.','I’m on tonight. I keep looking at that photograph.','I’m with you today. The machines can wait.']};
-const TALK=[ // the table talk for each rank
- [['S','So what’s everyone’s origin story? Mine involves rent.'],['L','Don’t have one. I’m only here till it stops being one shift.'],['C','Sure. That’s why you labeled your water bottle.'],['P','Has anyone else’s equipment started on its own? Just me. Okay.']],
- [['C','Four of us, four weird weeks, one business card. Lowell Graves. Anybody heard of him?'],['L','Heard of his invoices.'],['S','Classic villain. Shows up in the paperwork first.'],['P','Dr. Inkwell says the name doesn’t ring a bell. He said it very fast.']],
- [['S','New rule. If one of us gets a weird customer, we write it down.'],['L','Weird truck too.'],['C','Weird anything. Same notebook. We’re one team or we’re four targets.'],['P','I’ve been writing it down since my first night. It’s the third notebook.']],
- [['P','I used to eat lunch in my car. This is better. I wanted to say that once.'],['S','Owen. That was beautiful. I’m putting it on a card.'],['L','You do that and I’ll eat the card.'],['C','Eat your lunch. We’ve got a Commissioner to beat and a doctor to find.']],
- [['C','Do you think he’d have turned out different if somebody had sat with him like this?'],['L','Maybe. Somebody signed that paper and nobody went with him to clear out his desk.'],['S','His binder says to remember everybody’s name. He remembered everybody’s.'],['P','That’s why we don’t let each other eat alone.']],
+ S:['I’m up later. I have prepared forty opening lines and one of them is normal.','My shift’s later. I named my water bottle. It’s going well.','I’m up later. I’ve been practicing listening. It is very quiet.','I’m on later. Mom says she might drop by. Send help.','My shift’s later. I slept nine hours. I am at full health.','I’m on after you. Whatever you need, I’ve got it.'],
+ L:['I’m on later. Saving my back for it.','My turn’s later. The crew keeps asking me things. As if I know things.','I’m up later. I made a schedule. Somebody’s truck will ignore it.','Later for me. Nobody lifts alone, so nobody’s starting without me.','I’m on later. Fourteen people already texted to ask if I’ve eaten.','I’m after you. Tell me where to stand.'],
+ C:['I’m on later. I’m not nervous. I’ve retied this apron six times for fun.','My shift’s later. Somebody move the good chair.','Up later. Huddle before the rush, and yes, that includes you.','I’m later. My knee says rain. My knee is usually right.','I’m on later. The old school called again. I let it ring.','I’m behind you all the way. Literally, I’ve got lane two.'],
+ P:['I’m on tonight. The printer knows. I can tell.','My shift’s later. I brought a second sandwich in case.','I’m on later. I brought the mug. I’m not drinking from it.','Later. I labeled all the toner. Twice.','I’m on tonight. I slept. Mostly.','I’m with you today. The machines can wait.']};
+const TALK=[ // lunch is just lunch: the plot waits for the closing huddle
+ [['S','So what’s everyone’s origin story? Mine involves rent.'],['L','Don’t have one. I’m only here till it stops being one shift.'],['C','Sure. That’s why you labeled your water bottle.'],['P','I like it here. It’s quiet. Usually.']],
+ [['C','Four of us, four weeks, and nobody has quit. That’s a record somewhere.'],['L','Vending machine ate my dollar.'],['S','Classic side quest.'],['P','Bang the left side. Gently.']],
+ [['S','Important question. Is a hot dog a sandwich?'],['L','It’s freight. Bun is the box.'],['C','We are not doing this at my table.'],['P','I wrote down both arguments.']],
+ [['P','I used to eat lunch in my car. This is better. I wanted to say that once.'],['S','Owen. That was beautiful. I’m putting it on a card.'],['L','You do that and I’ll eat the card.'],['C','Eat your lunch.']],
+ [['C','Who’s been putting sticky notes on my register?'],['L','Wasn’t me.'],['S','It says “you’re doing great.” Suspicious.'],['P','…It was me.']],
  [['L','Trial day. Whoever has the keys calls it. The rest of us work.'],['S','And when one of us wins the whole thing?'],['C','Then the rest of us complain about the schedule, same as any team.'],['P','I’d like that. I’d like to still be here complaining.']]];
 function scenes(id){const C=window.Camp,M=C.M,S=(bg,say,o={})=>{const{items,...rest}=o,plain=C.scene(bg,say,rest),sc={...plain,plain,cast:o.cast||[],items};return sc},ch=M.ch,G_=dtShift.G||{},friend=C.friends(id)[0];
  const out=[S('break',`Halfway through the ${['Trainee','Coworker','Team Lead','Supervisor','Manager','trial'][ch]} shift. One table, four lunches, and ${WHO[id][0]+WHO[id].slice(1).toLowerCase()} is the one still on the clock.`,{title:'LUNCH BREAK',sub:'THE BACK ROOM',cast:ORDER,items:['🥪']})];
@@ -5496,16 +5509,23 @@ const S=(bg,say,o={})=>({bg,say,draw:()=>{},...o});
 const who=(id,x,y,z,o)=>g=>A().who(g,id,x,y,z,o||{});
 function introFilm(w){return[
  S('day','The next morning. One new Store Manager, one set of keys, and a very normal opening shift.',{title:'THE NEXT DAY',draw:(g,t)=>{A().store(g,180,350);A().who(g,w,180,440,1.1,{face:1})}}),
- S('dark','Nobody had dealt with Lowell Graves. Lowell Graves had been busy.',{draw:(g,t)=>graves(g,180,250,1.7,t)}),
+ S('dark','Nobody had really dealt with Lowell Graves. Lowell Graves had been busy.',{draw:(g,t)=>graves(g,180,250,1.7,t)}),
  S('register','The first customer was waiting. So was whatever was holding the first customer.',{title:'OPEN FOR BUSINESS',draw:(g,t)=>{robot(g,240,300,1.4,1,t);puppet(g,'sock',130,310,1.4,t,false)}})]}
 function arrivalFilm(w,order,r){const id=order[r-1],k=r-1,ship=(g,x,y,c,t)=>drawShip(g,x,y,c,t,1.6);
- return[S('field',ARRIVE[id][k][0],{name:FIRST[id].toUpperCase(),edge:COL[id],title:`${FIRST[id].toUpperCase()} JOINS`,sub:r==3?'THE SHIELD':`SHIP ${r+1} OF 4`,draw:(g,t,lt)=>{A().box(g,0,0,360,640,'#050818');for(let i=0;i<50;i++)A().box(g,(i*71)%360,(i*53+t*260)%640,2,8,'#ffffff66');A().who(g,id,180,300,1.6,{face:2});ship(g,180,Math.max(420,700-lt*420),id,t)}}),
+ return[S('field',ARRIVE[id][k][0],{name:FIRST[id].toUpperCase(),edge:COL[id],title:`${FIRST[id].toUpperCase()} JOINS`,sub:(r==3?'THE SHIELD':`SHIP ${r+1} OF 4`)+(powerLine(id)?' · '+powerLine(id):''),draw:(g,t,lt)=>{A().box(g,0,0,360,640,'#050818');for(let i=0;i<50;i++)A().box(g,(i*71)%360,(i*53+t*260)%640,2,8,'#ffffff66');A().who(g,id,180,300,1.6,{face:2});ship(g,180,Math.max(420,700-lt*420),id,t)}}),
   S('break',REPLY[w][k],{name:FIRST[w].toUpperCase(),edge:COL[w],draw:(g,t)=>{A().who(g,w,110,330,1.3,{face:1});A().who(g,id,252,330,1.3)}}),
   S('action',ARRIVE[id][k][1],{name:FIRST[id].toUpperCase(),edge:COL[id],draw:(g,t)=>{[w,...order.slice(0,r)].forEach((q,i)=>{const[x,y]=OFF[i];drawShip(g,180+x*2,330+y*2,q,t,1.5)})}})]}
+const CLOSING=w=>[
+ Camp.scene('aisle','Marlow Crane came in holding a binder with nothing written in it. She asked, very quietly, if anyone here still needed a coach.',{cast:['marlow','S'],items:['📒']}),
+ Camp.scene('warehouse','Sal took the first truck on Monday. This time she said goodbye before she pulled out, and hello when she got back.',{cast:['sal','L'],items:['🚚']}),
+ Camp.scene('register','Pennington got a job bagging. He put the eggs on the bottom. Tasha made him start again.',{cast:['penn','C'],items:['🥚']}),
+ Camp.scene('room','Dr. Inkwell fixes printers on Wednesdays. Owen watches the whole time. He has not decided about the rest.',{cast:['doc','P'],items:['🖨️']}),
+ ...(save_('P').dee?[Camp.scene('break','Dee kept her old locker. She labels everything now, including the door she is never opening again.',{cast:['dee','P'],items:['🏷️']})]:[])];
 const outroFilm=w=>[
  S('dark','The mothership folded like a lawn chair. Lowell Graves folded right after it.',{title:'NO SALE',draw:(g,t,lt)=>{g.save();g.translate(180,240+Math.min(260,lt*lt*18));g.rotate(Math.min(1.4,lt*.25));graves(g,0,0,1.4,t);g.restore();for(let i=0;i<14;i++)A().em(g,'🧾',(i*83)%360,(i*97+t*70)%460,30)}}),
  S('day','His company was gone by lunch. The store had its best quarter on record: Paper moved, Select moved, and the robots went back to saying unexpected item.',{title:'THE STORE WINS',draw:(g,t)=>{A().store(g,180,350);IDS.forEach((id,i)=>A().who(g,id,54+i*84,440+Math.sin(t*5+i)*4,.7,{face:1}))}}),
  S('break','And four people who had nowhere better to be kept eating lunch at the same table.',{draw:(g,t)=>{IDS.forEach((id,i)=>A().who(g,id,54+i*84,300,.72,{face:1}));A().box(g,20,372,320,34,'#8a6238',10,'#14081f');['🍜','🥩','🥗','☕'].forEach((e,i)=>A().em(g,e,54+i*84,362,34))}}),
+  ...CLOSING(w),
  // the fizzle
  S('anime','…',{draw:(g,t,lt)=>{for(let i=0;i<60;i++){const a=i*2.4+t*2,r=((i*29+t*120)%260);A().oval(g,180+Math.cos(a)*r,280+Math.sin(a)*r,3+lt*5,3+lt*5,i%2?'#ffffffaa':'#ffd23f88')}}}),
  S('office','“…and THAT is where I see myself in ten years.”',{name:'APPLICANT',edge:'#7de8e8',draw:(g,t)=>{office(g,t,false)}}),
@@ -5528,6 +5548,12 @@ const nightFilm=()=>[
  S('dark','Heh. Heh. Heh. Heh.',{draw:(g,t,lt)=>{const a=A();a.box(g,0,0,360,640,'#02030a');a.store(g,180,440,true);a.box(g,0,0,360,640,'#02030acc');if(lt>.6)for(const x of[140,220]){a.oval(g,x,210,40,22,'#ff304022');a.oval(g,x,210,24,9+Math.sin(t*3),'#ff3040');a.oval(g,x,210,6,6,'#fff')}
    if(lt>1.6){[60,130,230,300].forEach((x,i)=>robot(g,x,410+i%2*16,.75,1,t+i))}if(lt<.1)cackled=0;if(lt>1.4&&!cackled){cackled=1;cackle()}}}),
  S('dark','So was it just a tall tale… or did the story just start?',{title:'THE END?',draw:(g,t)=>{for(const x of[150,210]){A().oval(g,x,240,14,5,'#ff3040')}}})];
+// ───── what each of them built all year powers their ship
+const save_=id=>{if(CR&&Camp.on===false)return CR;try{return JSON.parse(localStorage['rrCareerc'+id]||'{}')}catch(e){return{}}};
+const sum=o=>Object.values(o||{}).reduce((a,v)=>a+(+v||0),0),num=v=>Array.isArray(v)?v.length:v&&typeof v=='object'?Object.keys(v).length:0;
+const power=id=>{const c=save_(id),n=id=='S'?num(c.cards)/4:id=='L'?sum(c.dock)/3:id=='C'?(num(c.bowlSeason?.gear)+sum(c.gp?.up))/3:sum(c.print?.up)/3;return Math.max(0,Math.min(3,Math.ceil(n)||0))};
+const POWERED={S:'THE DECK',L:'THE HAND TRUCK',C:'THE GEAR',P:'THE SUPPLY CLOSET'};
+const powerLine=id=>{const p=power(id);return p?`${POWERED[id]} ${'★'.repeat(p)}`:''};
 // ───── the shooter
 const OFF=[[0,0],[-42,24],[42,24],[0,52]];
 function drawShip(g,x,y,id,t,z=1){g.save();g.translate(x,y);g.scale(z,z);const c=Camp.LIST[id].color;
@@ -5539,7 +5565,7 @@ function shoot(r,ids,opt,done){ // r 0..3; ids: ships in formation order; done(w
  const el=document.body.appendChild(document.createElement('div'));el.id='nds';el.style.cssText='position:fixed;inset:0;z-index:11;background:#03040c;padding-top:calc(env(safe-area-inset-top,0px) + 30px);display:flex';
  const cv=el.appendChild(document.createElement('canvas'));cv.style.cssText='width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none';const g=cv.getContext('2d'),a=A();
  const shield=ids.length==4,S={t:0,x:180,y:520,hp:shield?7:4,inv:0,sh:shield?100+(opt.help||0)*40:0,shMax:100+(opt.help||0)*40,quiet:0,shots:[],foes:[],bombs:opt.bombs||0,phase:1,max:[420,520,640,520][r],bx:180,by:120,cd:ids.map(()=>0),a1:1.4,a2:3,a3:5,over:null,ot:0,heals:0,msg:'',mt:0,beam:0,flash:0};S.boss=S.max;
- const limit=[22,27,32][r],keys={};const say=(m,s=2)=>{S.msg=m;S.mt=s};
+ const limit=[22,27,32][r],keys={},boost=ids.map(id=>1+.08*power(id));const say=(m,s=2)=>{S.msg=m;S.mt=s};
  say(r<3?['You are on your own.','Two ships. Hold formation.','Three ships. Crack it open.'][r]:'All four. Finish it.',2.6);
  const bomb=()=>{if(S.over||!S.bombs)return;S.bombs--;S.foes.length=0;S.boss-=60;S.flash=.5;snd('door');say('A regular has your back!',1.5)};
  const kd=e=>{const k=e.key.toLowerCase();if(/^(arrow|[wasd]$)/.test(k)){keys[k]=1;e.preventDefault()}if(k=='b'||k==' '){e.preventDefault();S.over?next():bomb()}if(k=='enter'&&S.over)next()},ku=e=>{keys[e.key.toLowerCase()]=0};
@@ -5554,7 +5580,7 @@ function shoot(r,ids,opt,done){ // r 0..3; ids: ships in formation order; done(w
  const aim=(sp,spread=0)=>{const an=Math.atan2(S.y-S.by-30,S.x-S.bx)+spread;fire(S.bx,S.by+30,Math.cos(an)*sp,Math.sin(an)*sp)};
  const ring=(n,sp,off,o)=>{for(let i=0;i<n;i++){const an=off+i/n*6.283;fire(S.bx,S.by+20,Math.cos(an)*sp,Math.sin(an)*sp,o)}};
  const lose=()=>{if(S.over)return;S.over='lose';S.ot=0;snd('mad')};
- function weapons(dt){ids.forEach((id,i)=>{if(i==3)return;if((S.cd[i]-=dt)>0)return;const x=S.x+OFF[i][0],y=S.y+OFF[i][1]-18,add=o=>S.shots.push({x,y,vx:0,vy:-420,id,...o});
+ function weapons(dt){ids.forEach((id,i)=>{if(i==3)return;if((S.cd[i]-=dt)>0)return;const x=S.x+OFF[i][0],y=S.y+OFF[i][1]-18,add=o=>S.shots.push({x,y,vx:0,vy:-420,id,...o,d:o.d*boost[i]});
    if(id=='S'){S.cd[i]=.28;add({d:3,vy:-330,home:1})}else if(id=='L'){S.cd[i]=.4;for(const v of[-90,0,90])add({d:2,vx:v})}else if(id=='C'){S.cd[i]=.34;add({d:3.6,vx:(S.n=(S.n||0)+1)%2?170:-170,bounce:3,vy:-390})}else{S.cd[i]=.12;add({d:1.25,vy:-780})}})}
  function step(dt){S.t+=dt;S.mt-=dt;S.inv-=dt;S.flash-=dt;if(S.over){S.ot+=dt;return}
   const sp=250*dt;if(keys.arrowleft||keys.a)S.x-=sp;if(keys.arrowright||keys.d)S.x+=sp;if(keys.arrowup||keys.w)S.y-=sp;if(keys.arrowdown||keys.s)S.y+=sp;S.x=Math.max(20,Math.min(340,S.x));S.y=Math.max(230,Math.min(shield?555:590,S.y));
@@ -5626,6 +5652,174 @@ window.NextDay={
  // lunch games: the last round, just for fun
  arcade(cb){const w={Sales:'S',Logistics:'L',Cashier:'C',Print:'P'}[CR.role]||'S';const go=()=>shoot(3,[w,...IDS.filter(x=>x!=w)],{bombs:1},()=>cb(0));go()},
  shoot,customer,films:{introFilm,arrivalFilm,outroFilm,nightFilm}};
+})();
+</script>
+<script>
+// Loose threads: Sal's warnings, who the Liquidator is, Pennington's road league, the missing print associate, and print gear.
+(()=>{
+const C=window.Camp,S=C.scene,film=(sc,then,theme='S')=>C.movie(sc,theme,then);
+const floor_=()=>[0,1,2,2,3,4,5][rank()]??0;
+const wrap=(name,fn)=>{const orig=window[name];if(orig)window[name]=Object.assign(fn(orig),orig)};
+// ───── Sal warns the dock before each defense; the last boss loses his glasses
+const SAL=['Unknown number: “North aisle goes first. Do not ask how I know. S.”','“They hit the busy side when your people are on break. Stagger the breaks.”','“I drew you their route on the back of a delivery slip. Burn it after.”','“He counts on you guarding the front. He is not coming through the front.”','“This one is bigger. I tried to stall the trucks. I got you ten minutes.”','“He is coming himself tonight. You know him, even if you have not seen his eyes. I am done driving for him.”'];
+wrap('aisleRound',orig=>function(round,done,practice,part,truck,opPick,forceBoss){
+ const args=[...arguments],run=()=>orig.apply(this,args);if(practice||!C.on)return run();
+ const op=Math.max(0,Math.min(5,opPick??floor_())),boss=forceBoss??round>=2,had=!!CR.crew?.beaten?.includes(5);
+ if(op==5&&boss)args[1]=v=>{if(!had&&CR.crew?.beaten?.includes(5)&&!CR.unmasked){CR.unmasked=1;saveP();film([
+   S('dark','The Liquidator went down on one knee in the middle of aisle four. His dark glasses slid off.',{title:'THE LIQUIDATOR',cast:['graves'],items:['🕶️']}),
+   S('warehouse','That’s him. That’s the man on the business card.',{name:'DUTCH',cast:['L','graves']}),
+   S('warehouse','I ran a dock like yours once. Enjoy it while somebody lets you keep it.',{name:'LOWELL GRAVES',cast:['graves']}),
+   S('action','He left the tag on the floor and walked out the back. Nobody in the crew chased him. They had a floor to put back.',{cast:['sal','L'],items:['🏷️']})],()=>done(v))}else done(v)};
+ const seen=CR.salWarn||={};if(seen[op])return run();seen[op]=1;saveP();
+ film([S('warehouse',SAL[op],{name:'SAL',title:'A WARNING',cast:['sal','L'],items:['📱']})],run)});
+// ───── Pennington's road league
+const LEAGUE=[
+ [['action','Welcome to the Road League! Four carts, one lot, and absolutely no rules I have written down.',{name:'PENNINGTON',cast:['penn'],items:['🛒','🏁']}],['aisle','Commissioner Pennington runs it from a folding chair. Any cart that loses a race somehow goes home with him.',{cast:['penn']}]],
+ [['action','Did you count your carts this week? Nobody counts carts. That is the beauty of carts.',{name:'PENNINGTON',cast:['penn'],items:['🛒']}],['dark','Behind the warehouse club, forty of them sit in a row. Somebody has painted over the store name.',{items:['🛒','🛒','🛒']}]],
+ [['action','The sky division is new. Sponsored. I cannot say by whom. He has a very nice hat.',{name:'PENNINGTON',cast:['penn','graves']}]],
+ [['dark','A stolen cart rolls into the back of a Liquid Assets truck. It comes out with a screen bolted on and a voice that says unexpected item.',{title:'THE ASSEMBLY LINE',items:['🛒','🔩','🤖']}],['action','You were not supposed to see that part. Race harder. I have a quota.',{name:'PENNINGTON',cast:['penn']}]],
+ [['action','My boys would like a word. By boys I mean the self checkouts. I am very proud of them. Mostly.',{name:'PENNINGTON',cast:['penn'],items:['🤖','🤖']}],['register','Every cart you bring home is one they cannot build on.',{items:['🛒','✅']}]],
+ [['action','Last race. If they win, the machines get the lot. Between us, they have stopped letting me hold the keys.',{name:'PENNINGTON',cast:['penn'],items:['🔑']}],['action','Get in the cart. Bring them all home.',{title:'THE LAST LAP',items:['🛒','🏆']}]]];
+wrap('gpRound',orig=>function(race,done,practice,lgPick){const args=[...arguments],run=()=>orig.apply(this,args);if(practice)return run();
+ const fl=Math.max(0,Math.min(5,lgPick??floor_())),seen=CR.gpStory||={};if(seen[fl])return run();seen[fl]=1;saveP();
+ film(LEAGUE[fl].map(([bg,say,o],i)=>S(bg,say,i?o:{title:'ROAD LEAGUE',...o})),run,'C')});
+// ───── print gear: bought with night pay, works in the Backroom and against the machines
+const GEAR=[['torch','🔦','Bigger flashlight','Brighter, in the Backroom'],['shoes','👟','Quiet shoes','The Closer drains you less'],['key','🗝️','Spare key','20 more seconds before close'],['tool','🔧','Heavy wrench','Weak spots break faster'],['armor','🦺','Shop apron','One more heart against machines']],COST=[60,120];
+const P=()=>{const p=CR.print||={pay:0,up:{}};p.up||={};return p};
+window.printUp=k=>CR.print?.up?.[k]||0;
+function shop(earned,then,keys){const p=P(),el=document.body.appendChild(document.createElement('div'));el.id='prshop';el.style.cssText='position:fixed;inset:0;z-index:12;background:#0b1220;color:#fff;overflow:auto;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 44px) 12px 24px';
+ const draw=()=>{el.innerHTML=`<div style="max-width:400px;margin:auto"><h2 style="margin:4px;color:#9fe8ff">🧰 Supply Closet</h2><p>${earned?`Night pay: +$${earned}. `:''}You have <b style="color:#ffd23f">$${p.pay}</b></p>${GEAR.map(([k,e,n,d])=>{const l=p.up[k]||0,max=l>=2;return`<button data-k=${k} ${max||p.pay<COST[l]?'disabled':''} style="display:block;width:100%;margin-top:8px">${e} ${n} ${'★'.repeat(l)}${'☆'.repeat(2-l)}<br><small>${d} · ${max?'MAXED':'$'+COST[l]}</small></button>`}).join('')}<button id=prgo style="display:block;width:100%;margin-top:16px">Back to work ▶</button></div>`};
+ el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id=='prgo'){el.remove();return then()}const k=b.dataset.k,l=p.up[k]||0;if(p.pay>=COST[l]){p.pay-=COST[l];p.up[k]=l+1;saveP();snd('cash');draw()}};draw()}
+window.printShop=shop;
+const paid=(done,practice)=>practice?done:v=>{const p=P(),n=20+20*(typeof v=='number'?v:3);p.pay+=n;saveP();shop(n,()=>done(v))};
+// the print associate who left in a hurry
+const DEE=[
+ S('dark','Behind the very last door there was a break room nobody had drawn on any map. Somebody was sitting in it.',{title:'ONE MORE DOOR',items:['🚪']}),
+ S('room','Is the shift over? I only stepped out for toner. My coffee was still hot.',{name:'DEE',cast:['dee'],items:['☕']}),
+ S('room','You’re the one who worked here before me. Come on. It’s this way out.',{name:'OWEN',cast:['P','dee']}),
+ S('day','Dee blinked at the morning for a long time. Then she asked if anyone had fixed tray two.',{cast:['dee','P'],items:['🖨️']})];
+wrap('backroomRound',orig=>function(done,practice,part,floor){const fl=Math.max(0,Math.min(5,floor??floor_())),args=[...arguments];
+ args[0]=paid(!practice&&fl==5?v=>{if(CR.closer?.beat&&!CR.dee){CR.dee=1;saveP();film(DEE,()=>done(v),'P')}else done(v)}:done,practice);return orig.apply(this,args)});
+wrap('monsterRound',orig=>function(done,practice){const args=[...arguments];args[0]=paid(done,practice);return orig.apply(this,args)});
+})();
+</script>
+<script>
+// The closing huddle after each rank, and a "Meanwhile…" cartoon of what the other side is up to. Campaign only.
+(()=>{
+const C=window.Camp,A=C.art,IDS=['S','L','C','P'],FIRST={S:'Kai',L:'Dutch',C:'Tasha',P:'Owen'},EDGE={S:'#c77dff',L:'#ffb52e',C:'#7dffab',P:'#9fe8ff'};
+const RANK=['Trainee','Coworker','Team Lead','Supervisor','Manager','Store Manager'];
+// ───── remember how each game went today
+const GAMES={questRound:[1,'the quest'],duelRound:[0,'the duel'],truckRound:[1,'the dock'],aisleRound:[1,'the aisles'],bowlRound:[1,'the Bowl'],gpRound:[1,'the cart race'],backroomRound:[0,'the supply run'],monsterRound:[0,'the machine fight']};
+for(const[n,[at]]of Object.entries(GAMES)){const orig=window[n];if(!orig)continue;
+ window[n]=Object.assign(function(...a){const practice=a[at+1],done=a[at];
+  if(!practice&&C.on&&typeof done=='function')a[at]=v=>{const ch=C.M.ch;if(!CR.today||CR.today.ch!=ch)CR.today={ch,g:{}};const stars=typeof v=='number'?v:3;CR.today.g[n]=Math.max(stars,CR.today.g[n]||0);saveP();done(v)};
+  return orig.apply(this,a)},orig)}
+const today=id=>{try{const t=JSON.parse(localStorage['rrCareerc'+id]).today;return t&&t.ch==C.M.ch?t.g:{}}catch(e){return{}}};
+function facts(){const M=C.M,out={};for(const id of IDS){const res=(M.res[id]||[]).filter(r=>r.ch==M.ch).at(-1),f=C.friends(id)[0];out[id]={good:!!res?.good,pts:res?.pts||0,g:today(id),friend:f?.n||null}}return out}
+function how(id,F){const g=F.g,names=Object.keys(g).map(k=>[GAMES[k][1],g[k]>=3]),won=names.filter(x=>x[1]).map(x=>x[0]),lost=names.filter(x=>!x[1]).map(x=>x[0]),list=a=>a.join(' and '),cap=s=>s[0].toUpperCase()+s.slice(1);
+ if(!names.length)return F.good?'Good day for me.':'Rough day for me.';
+ if(!lost.length)return`${cap(list(won))} went my way.`;if(!won.length)return`${cap(list(lost))} got the better of me.`;return`${cap(list(won))} went my way. ${cap(list(lost))} did not.`}
+// ───── what each of them learned, by rank
+const LEARNED=[
+ {S:'My difficult customers knew my lines before I said them. Somebody is coaching them. Classic hidden boss behavior.',L:'Three trucks in one morning. None on the schedule. All paid for by the same outfit.',C:'The rival store showed up in brand new jerseys. Strip mall teams cannot afford new jerseys. Somebody is paying.',P:'The printer printed something at midnight. Forty copies. I did not ask it to.'},
+ {S:'A customer countered my best line before I finished it. Somebody drilled them.',L:'Sal drives for them. Sal, from my old dock. That is all I am saying about Sal.',C:'Our stray carts are not getting lost. Somebody is loading them onto a truck.',P:'The repair man arrived before the machine broke. I checked the slip twice.'},
+ {S:'Their champion quoted a script word for word. At the bottom it said: prepared by M. Crane.',L:'The clipboard that foreman carried used to be Sal’s. She did not ask for it back.',C:'Pennington’s clipboard has a self-checkout sticker. He asked how many cashiers we have. Twice.',P:'A mug was still warm, in a closet nobody has opened in years.'},
+ {S:'I found an old locker marked CRANE. She learned this job in a store like ours.',L:'Sal told me which door not to use. She was right.',C:'I heard Pennington on the phone. He said, yes, Mr. Graves.',P:'I found an old badge. I wanted to be sure before I said whose.'},
+ {S:'Marlow wrote the rule I work by. Page one, blue ink. Then she quit believing it.',L:'Graves promised Sal twelve jobs. He has delivered none. She is starting to count.',C:'Every cart they took has a self-checkout bolted on it. That is the army.',P:'The photo says Subject One. It is the man in the Backroom. He never went home.'}];
+const MOMENT=['Dutch fixed the wobbly chair without being asked, then denied it.','Kai brought a second box of donuts and called it a potion.','Tasha made everyone say one good thing about their day. Even Dutch.','Owen laughed out loud. Everyone stopped to hear it.','Nobody left for twenty minutes after they were done talking.'];
+const LOCK=['Same time tomorrow. Somebody else bring the donuts.','Tomorrow we watch the back door.','Tomorrow, nobody takes a long line alone.','Tomorrow we stop guessing and start proving it.','Tomorrow is the trial shift. Everybody sleep.'];
+function build(ch,F){const S=C.scene,cast=IDS;
+ const out=[S('break','Doors locked. Half the lights off. Four chairs, one table, and an evidence board made from a cereal box.',{title:'CLOSING HUDDLE',sub:`END OF THE ${RANK[ch].toUpperCase()} DAY`,cast,items:['🔒']})];
+ for(const id of IDS){const f=F[id]||{g:{},good:true},line=how(id,f)+' '+LEARNED[ch][id];out.push(S('break',line,{name:FIRST[id].toUpperCase(),edge:EDGE[id],cast:[id],items:[f.good?'✅':'😮‍💨']}))}
+ out.push(S('break','Then the board. One find from each of them, pinned up side by side.',{title:'THE BOARD',items:['📌','🧵','📌','🗺️']}));
+ out.push(...C.BACKS[ch].slice(ch?1:5,ch?undefined:-1));
+ const who=IDS.find(id=>F[id]?.friend);
+ out.push(S('break',who?`Before they left: ${F[who].friend} asked for ${FIRST[who]} by name today. Nobody let ${FIRST[who]} forget it.`:MOMENT[ch],{cast,face:1,items:[who?'💛':'🍩']}));
+ out.push(S('dark',LOCK[ch],{title:'LIGHTS OUT',cast}));
+ return out}
+C.huddle=(ch,then,again)=>{const M=C.M;M.huddles||={};if(!again||!M.huddles[ch]){M.huddles[ch]=facts();C.put()}
+ C.movie(build(ch,M.huddles[ch]),'S',()=>again?then():C.toon(ch,then))};
+// ───── cartoons
+const TITLES=['Price Tags','The New Hire','Crossed Out','The Night Driver','Face Down','Lost And Found'];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=u=>{u=clamp(u);return u*u*(3-2*u)},tw=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,u)=>a+(b-a)*u;
+const GRAVES={skin:0,hair:0,style:0,face:2},PENN={skin:1,hair:1,style:0,face:1},MARLOW={skin:0,hair:4,style:1,face:1},SAL={skin:2,hair:3,style:1,face:0};
+const guy=(g,x,y,z,look,shirt,walk=0)=>avatar(g,x,y,z,walk,look,shirt,'');
+const graves=(g,x,y,z,walk=0)=>{guy(g,x,y,z,GRAVES,'#101014',walk);A.box(g,x-40*z,y-108*z,80*z,12*z,'#0a0a10',5*z);A.box(g,x-27*z,y-140*z,54*z,36*z,'#0a0a10',6*z);A.box(g,x-27*z,y-112*z,54*z,6*z,'#c8102e',2)};
+const sfx={step:()=>note(90,.07,.08,'square'),thunk:()=>{note(70,.18,.22,'sine');note(200,.06,.08,'square')},pop:()=>{note(500,.08,.14,'triangle');note(900,.1,.08,'triangle')},clap:()=>{note(1200,.04,.16,'square');note(300,.08,.16,'sawtooth')},scratch:()=>{for(let i=0;i<4;i++)setTimeout(()=>note(1500+i*220,.05,.05,'sawtooth'),i*35)},glug:()=>{for(let i=0;i<4;i++)setTimeout(()=>note(150+i*45,.1,.12,'sine'),i*110)},engine:()=>{for(let i=0;i<6;i++)setTimeout(()=>note(48+i%2*6,.22,.1,'sawtooth'),i*160)},clack:()=>note(130,.07,.25,'square'),beep:()=>note(990,.12,.1,'square'),sting:()=>{note(110,1,.16,'sawtooth');note(117,1,.14,'sawtooth')},tada:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>note(f,.15,.1,'square'),i*90))};
+const steps=(a,b)=>{const o=[];for(let t=a;t<b;t+=.35)o.push([t,'step']);return o};
+const dim=(g,a)=>{if(a>0){g.fillStyle=`rgba(0,0,0,${clamp(a)})`;g.fillRect(-60,-60,480,760)}};
+const room=(g,wall,floor)=>{A.box(g,-60,-60,480,480,wall);A.box(g,-60,420,480,280,floor)};
+const zoom=(g,z,x,y)=>{g.translate(180,320);g.scale(z,z);g.translate(-x,-y)};
+const TOONS=[
+ {dur:18,end:'Everything has a price.',snd:[...steps(.3,2),[4,'thunk'],[5.6,'thunk'],[7.2,'thunk'],[8.8,'thunk'],[12.5,'pop'],[14.6,'sting']],draw(g,t){
+  const pan=tw(t,10,11.6);g.save();zoom(g,mix(1.25,1,tw(t,0,3)),mix(180,500,pan),320);room(g,'#1c1830','#120e20');A.box(g,300,-60,480,760,'#1c1830');
+  IDS.forEach((id,i)=>{const x=78+(i%2)*204,y=190+(i>>1)*190,hit=4+i*1.6;A.box(g,x-62,y-80,124,160,'#fffdf2',6,'#6a4a2a');g.save();g.beginPath();g.rect(x-55,y-73,110,130);g.clip();A.box(g,x-55,y-73,110,130,'#9fb4d8');A.who(g,id,x,y+14,.68);g.restore();A.text(g,FIRST[id],x,y+69,14,'#14081f',100);
+   if(t>hit){const s=1+Math.max(0,.18-(t-hit))*6;g.save();g.translate(x+34,y+26);g.rotate(-.3);g.scale(s,s);A.em(g,'🏷️',0,0,54);g.restore()}});
+  const k=clamp(Math.floor((t-3.2)/1.6),0,3),hx=78+(k%2)*204+34,hy=190+(k>>1)*190+26,jab=Math.abs(Math.sin(Math.PI*clamp((t-3.2-k*1.6)/1.6)));
+  if(t>3&&t<9.8){A.line(g,'#101014',34,hx+150,hy+220,mix(hx+70,hx,jab),mix(hy+90,hy,jab));A.oval(g,mix(hx+70,hx,jab),mix(hy+90,hy,jab),24,22,'#05050a')}
+  A.box(g,420,150,160,190,'#fffdf2',6,'#6a4a2a');A.box(g,428,158,144,174,'#7ec8f0',3);A.store(g,500,322);if(t>12.5){g.save();g.translate(548,190);g.rotate(-.3);A.em(g,'🏷️',0,0,70);g.restore()}
+  const gx=mix(640,392,tw(t,11.6,13.6));graves(g,gx,448,1.25,t<13.6?t*7:0);
+  if(t>14.4){for(const s of[-1,1])A.oval(g,gx+s*12,344,6,2.5,'#ff3040');A.line(g,'#fff',4,gx-17,374,gx-7,381,gx+7,381,gx+17,374)}g.restore();dim(g,1-t)}},
+ {dur:19,end:'Training is going well.',snd:[...steps(.5,3),[4,'pop'],[5.6,'beep'],[8.4,'pop'],[11,'clap'],[12.6,'clap'],[14.4,'pop'],[17,'beep']],draw(g,t){
+  g.save();zoom(g,mix(1,1.15,tw(t,9,11)),180,330);room(g,'#3a3d4a','#55586a');for(let r=0;r<3;r++){A.box(g,-60,110+r*80,480,8,'#c8601c');for(let i=0;i<9;i++)A.box(g,i*52-30+(r%2)*18,70+r*80,40,40,['#c8965c','#e3bd82','#a5743e'][(i+r)%3],3,'#5a3d20')}
+  const px=mix(-70,92,tw(t,0,3)),up=tw(t,4,6),rx=250;
+  if(up>0){g.save();g.beginPath();g.rect(0,0,360,452);g.clip();const ry=mix(520,308,up);for(const s of[-1,1]){A.box(g,rx+s*24-10,ry+128,20,24,'#5a6274',4,'#14081f')}A.box(g,rx-46,ry,92,130,'#c9ccd6',14,'#14081f');A.box(g,rx-38,ry-62,76,58,'#c9ccd6',12,'#14081f');A.box(g,rx-30,ry-54,60,40,'#101a30',6);const happy=t>11;for(const s of[-1,1])A.oval(g,rx+s*12,ry-40,5,happy?3:7,'#7dffab');A.line(g,'#7dffab',3,rx-13,ry-24,rx,ry-19,rx+13,ry-24);
+   if(t>8.4){A.box(g,rx-46,ry+14,92,62,'#c8102e',8,'#fff');A.text(g,'TEAM',rx,ry+36,15,'#fff');A.text(g,'1',rx,ry+58,22,'#fff')}
+   const arm=t>10.4&&t<13.4?Math.sin((t-10.4)*3.9)*.5+.5:0;A.line(g,'#5a6274',16,rx-44,ry+40,mix(rx-66,168,arm),mix(ry+90,ry-6,arm));A.oval(g,mix(rx-66,168,arm),mix(ry+90,ry-6,arm),12,12,'#c9ccd6');
+   const steal=tw(t,13.6,14.8),hide=tw(t,15,16.2);A.line(g,'#5a6274',16,rx+44,ry+40,mix(mix(rx+66,px+24,steal),rx+20,hide),mix(mix(ry+90,400,steal),ry+110,hide));if(t>14.4&&t<16.2)A.em(g,'👛',mix(px+24,rx+20,hide),mix(396,ry+106,hide),34);g.restore()}
+  if(t<8){const open=tw(t,3.6,4.4);A.box(g,200,390,100,70,'#a5743e',4,'#5a3d20');A.line(g,'#5a3d20',8,200,390,200-40*open,390-26*open+30*(1-open));A.line(g,'#5a3d20',8,300,390,300+40*open,390-26*open+30*(1-open))}
+  const look=t>16?Math.sin((t-16)*6)*12:0;guy(g,px+look,395,1.25,PENN,'#6a7a2a',t<3?t*8:0);A.em(g,'📋',px-42,420,34);
+  if(t>11&&t<13.6)A.big(g,'HIGH FIVE!',180,180,30,'#fff27a');if(t>16.4)A.em(g,'❓',px,240,44);g.restore();dim(g,1-t)}},
+ {dur:19,end:'Not that one. Not yet.',snd:[[2,'clack'],[4,'scratch'],[6.4,'scratch'],[8.8,'scratch'],[11.6,'step'],[13.6,'step'],[16,'clack']],draw(g,t){
+  const close=tw(t,2.4,3.6),back=tw(t,15,16.4);g.save();zoom(g,mix(mix(1,1.5,close),1,back),180,mix(mix(320,300,close),320,back));room(g,'#241c38','#181228');A.box(g,28,90,110,130,'#0d1a3a',4,'#c9c4e8');A.oval(g,108,122,16,16,'#fff6b0');
+  guy(g,mix(180,90,back),mix(300,330,back),1.35,MARLOW,'#3a3d48');A.box(g,20,380,320,24,'#6a4a32',6,'#14081f');
+  if(t<15.6){A.box(g,80,262,200,212,'#fffdf2',6,'#14081f');A.text(g,'NEW HIRES',180,287,17,'#14081f');['DUTCH','TASHA','OWEN','KAI'].forEach((n,i)=>{const y=327+i*40;A.text(g,n,180,y,24,'#14081f');if(i<3){const u=tw(t,4+i*2.4,4.7+i*2.4);if(u>0)A.line(g,'#d8182e',6,120,y+3,120+120*u,y-5)}});
+   let px,py;if(t<11){const i=clamp(Math.floor((t-3.4)/2.4),0,2),u=tw(t,4+i*2.4,4.7+i*2.4);px=120+120*u;py=330+i*40}else{const hover=tw(t,11,12.2),shake=t>12.2&&t<14.2?Math.sin(t*26)*3:0,away=tw(t,14.2,15.2);px=mix(mix(240,128,hover),300,away)+shake;py=mix(mix(402,450,hover),300,away)}
+   g.save();g.translate(px,py);g.rotate(.6);A.box(g,-7,-72,14,64,'#c8102e',5,'#14081f');A.line(g,'#14081f',4,0,-8,0,0);g.restore()}
+  else{A.box(g,150,356,60,14,'#c8102e',6,'#14081f')}
+  g.restore();dim(g,1-t)}},
+ {dur:19,end:'Somebody will find it.',snd:[[.3,'engine'],[1.6,'engine'],[4.5,'scratch'],[5.6,'scratch'],[8.4,'clack'],...steps(9,11.5),[12.4,'pop'],...steps(13.6,15.8),[16.4,'clack'],[17,'engine']],draw(g,t){
+  A.box(g,0,0,360,640,A.grad(g,0,440,'#05071c','#2a3070'));for(let i=0;i<40;i++)A.oval(g,(i*89)%360,(i*47)%250,1.5,1.5,'#fff');A.oval(g,300,80,26,26,'#fff6b0');A.box(g,-10,430,380,220,'#23263a');
+  const drive=tw(t,17,19),tx=mix(-330,0,tw(t,0,3))+drive*420;
+  A.box(g,240,250,130,180,'#3a3040',4,'#14081f');A.box(g,256,300,70,130,'#14081f');A.text(g,'DOCK',291,278,18,'#ffd23f');A.box(g,262,408,64,34,'#c8965c',3,'#5a3d20');
+  g.save();g.translate(tx,0);A.box(g,8,270,120,150,'#101014',14,'#c8102e');A.box(g,122,330,50,90,'#101014',10,'#c8102e');A.box(g,24,288,88,66,(t>3.4&&t<9)?'#ffe9a8':'#2a3a5a',6);
+  if(t>3.4&&t<9){g.save();g.beginPath();g.rect(24,288,88,66);g.clip();guy(g,68+(t>7.2?Math.sin(t*5)*10:0),340,.62,SAL,'#101014');g.restore();if(t>4.4&&t<6.6){A.box(g,58,336,44,30,'#fffdf2',2,'#14081f');for(let i=0;i<3;i++)A.line(g,'#14081f',1.5,64,344+i*7,64+30*tw(t,4.5+i*.6,5.1+i*.6),344+i*7)}}
+  for(const x of[42,140])A.oval(g,x,424,22,22,'#05050a');A.text(g,'LIQUID ASSETS',68,385,13,'#fff',110);g.restore();
+  if(t>9&&t<16){const out=tw(t,9,11.6),home=tw(t,13.6,16),sx=mix(mix(110,232,out),110,home);guy(g,sx,392,.95,SAL,'#101014',(t<11.6||t>13.6)?t*8:0);if(t<12.4)A.box(g,sx+14,398,18,22,'#fffdf2',2,'#14081f')}
+  if(t>12.2){A.box(g,296,398,20,18,'#fffdf2',2,'#14081f')}
+  if(t>7&&t<8.6){g.fillStyle='#fff6b022';g.beginPath();const a=(t-7)/1.6*360;g.moveTo(a,0);g.lineTo(a-60,640);g.lineTo(a+60,640);g.fill()}dim(g,1-t)}},
+ {dur:20,end:'We buy what’s failing.',snd:[[1,'glug'],[3,'glug'],[5,'glug'],[7,'sting'],[10,'step'],[15.6,'clack'],[17,'sting']],draw(g,t){
+  if(t<8){g.save();zoom(g,mix(1,1.25,tw(t,0,8)),180,340);room(g,'#06140c','#04100a');A.box(g,20,380,320,24,'#2a3a30',6,'#000');[70,180,290].forEach((x,i)=>{A.box(g,x-34,270,68,110,'#9fffc01a',14,'#bfe8d0');const h=40+i*14+(i==1?tw(t,1,6)*40:0);A.box(g,x-30,376-h,60,h,'#3aff7a',8);for(let k=0;k<5;k++){const u=(t*.6+k*.23+i*.3)%1;A.oval(g,x-18+k*9,372-u*h,3,3,'#eafff0')}});
+   const p=tw(t,.5,2);A.line(g,'#d9dee9',34,420,80,mix(340,222,p),mix(100,200,p));A.oval(g,mix(340,222,p),mix(100,200,p),22,20,'#5a7aa8');if(t>2)A.line(g,'#3aff7a',7,mix(340,216,p),218,180,268);g.restore();dim(g,1-t);dim(g,(t-7)/1)}
+  else{const u=t-8;g.save();zoom(g,mix(1,1.5,tw(t,11,15)),180,mix(320,340,tw(t,11,15)));room(g,'#1a1020','#100a14');graves(g,180,290,1.5);A.box(g,30,380,300,26,'#5a3a2a',6,'#000');
+   const flip=tw(t,14.6,15.6),h=Math.max(6,Math.abs(1-flip*2)*140),y=mix(320,385,tw(t,15,15.8));g.save();g.translate(180,y);A.box(g,-62,-h/2,124,h,flip<.5?'#f2efe2':'#6a5a4a',4,'#14081f');
+   if(flip<.5){g.save();g.scale(1,h/140);A.box(g,-54,-62,108,124,'#b8a888',2);guy(g,-8,2,.5,{skin:0,hair:0,style:0,face:0},'#c8102e');A.box(g,14,10,30,26,'#8a6238',2,'#4a3018');g.restore()}g.restore();for(const s of[-1,1])A.oval(g,180+s*64,y+(flip<.5?0:8),16,13,'#f0c8a0');g.restore();dim(g,1-u);dim(g,(t-18.6)/1.4*.5)}}},
+ {dur:20,end:'To be continued… tomorrow.',snd:[[3,'beep'],[3.6,'beep'],[5,'sting'],[8,'clack'],[9.4,'clack'],[12.6,'pop'],[14.4,'pop'],[15,'pop'],[15.7,'pop'],[17.6,'sting']],draw(g,t){
+  g.save();zoom(g,mix(mix(1.7,1,tw(t,5,8)),1.35,tw(t,13,14.4)),180,mix(mix(300,330,tw(t,5,8)),300,tw(t,13,14.4)));room(g,'#0c1024','#080a18');for(let i=0;i<3;i++)A.box(g,20+i*115,90,95,34,'#14081f',6,'#3a3f5a');A.box(g,-20,120,400,6,'#c8102e');
+  for(const[x,y,r]of[[50,440,-1.4],[310,452,1.5],[70,478,1.2]]){g.save();g.translate(x,y);g.rotate(r);A.box(g,-30,-52,60,104,'#5a6274',10,'#14081f');A.box(g,-24,-44,48,34,'#0a0e1a',5);g.restore()}
+  const rise=tw(t,5,7.4),y=mix(372,320,rise),look=t>7.8&&t<10.4?(t<9.2?-1:1):0;A.box(g,134,y,92,130,'#8a93a8',14,'#14081f');A.box(g,140+look*10,y-66,80,60,'#c9ccd6',12,'#14081f');A.box(g,149+look*12,y-57,62,40,'#101a30',6);
+  const eye=t<3?'#1a2030':t<4.6?((t*8|0)%2?'#7dffab':'#1a2030'):'#ff3040';for(const s of[-1,1])if(s<0||t>3.6)A.oval(g,180+s*13+look*14,y-40,6,6,eye);
+  const reach=tw(t,10.4,12.4),lift=tw(t,12.8,14),hx=mix(mix(112,96,reach),108,lift),hy=mix(mix(y+90,466,reach),y-6,lift);A.line(g,'#5a6274',16,138,y+34,hx,hy);
+  const on=t>12.4;if(!on){A.box(g,80,456,30,16,'#e8e4da',7,'#14081f')}else{const talk=t>14.2?Math.abs(Math.sin((t-14.2)*11))*10:0;A.box(g,hx-18,hy-26,36,52,'#e8e4da',10,'#14081f');A.oval(g,hx,hy-36,24,20,'#e8e4da');A.box(g,hx-16,hy-26+talk*.3,32,5+talk,'#b03a50',4);for(const s of[-1,1]){A.oval(g,hx+s*9,hy-46,7,7,'#fff');A.oval(g,hx+s*9,hy-46,3,3,'#14081f')}for(let i=-3;i<=3;i++)A.line(g,'#e0a020',4,hx+i*4,hy-54,hx+i*8,hy-68)}
+  if(t>14.4&&t<17.4){A.box(g,30,180,200,44,'#fffdf2',16,'#14081f');A.text(g,'“Hello. I am a normal woman.”',130,202,13,'#14081f',188)}g.restore();dim(g,1-t);dim(g,(t-18.6)/1.4*.6)}}];
+C.toon=(i,then,replay)=>{const T=TOONS[i],M=C.M;if(!T)return then();if(M&&!replay){(M.toons||=[]).includes(i)||M.toons.push(i);C.put()}
+ const el=document.body.appendChild(document.createElement('div'));el.id='toon';el.style.cssText='position:fixed;inset:0;z-index:13;background:#000;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 30px) 0 6px';
+ const cv=el.appendChild(document.createElement('canvas'));cv.width=720;cv.height=1280;cv.style.cssText='flex:1;min-height:0;max-width:100%;aspect-ratio:9/16';
+ const bar=el.appendChild(document.createElement('div'));bar.innerHTML='<button id=toonskip style="margin:4px">Skip ▶▶</button>';const btn=bar.firstChild,g=cv.getContext('2d');let t0,last=0,beat=-1,t=0;
+ const end=()=>{if(!el.isConnected)return;el.remove();then()};btn.onclick=end;
+ function frame(now){if(!el.isConnected)return;if(t0==null){t0=now;last=0}t=(now-t0)/1000*(window.toonSpeed||1)+(window.toonAt||0);const play=t-2.2;
+  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,360,640);
+  if(play<0){A.box(g,0,0,360,640,'#0b0618');A.big(g,'MEANWHILE…',180,290,44,'#fff27a');A.text(g,`“${TITLES[i]}”`,180,340,18,'#c9c4e8')}
+  else{g.save();T.draw(g,Math.min(play,T.dur));g.restore();
+   for(const[at,s]of T.snd)if(at>last&&at<=play)sfx[s]();last=play;
+   const b=Math.floor(play/.6);if(b!=beat){beat=b;const f=[110,0,131,0,98,0,117,104][b%8];if(f&&play<T.dur)note(f,.4,.035,'triangle')}
+   if(play>T.dur-3){const u=clamp((play-(T.dur-3))/.6);g.globalAlpha=u;A.box(g,20,548,320,54,'#14081fee',14,'#ff5d73');A.text(g,T.end,180,575,19,'#fff',300);g.globalAlpha=1}
+   if(play>=T.dur){btn.textContent='Continue ▶';btn.id='toonskip'}}
+  requestAnimationFrame(frame)}
+ window.toonDbg={T:TOONS,t:()=>t};requestAnimationFrame(frame)};
+C.gallery=()=>{const M=C.M,seen=M?.toons||[],el=document.body.appendChild(document.createElement('div'));el.id='tgal';el.style.cssText='position:fixed;inset:0;z-index:12;background:#14081f;color:#fff;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 50px) 16px 24px;text-align:center';
+ el.innerHTML=`<h2 style="margin:4px">🎞️ Meanwhile…</h2><p style="color:#c9c4e8">${seen.length} of ${TITLES.length} unlocked. Finish a rank to unlock its cartoon.</p>${TITLES.map((n,i)=>`<button data-t=${i} ${seen.includes(i)?'':'disabled'} style="display:block;width:100%;max-width:340px;margin:8px auto">${seen.includes(i)?`▶ ${RANK[i]}: ${n}`:`🔒 ${RANK[i]}`}</button>`).join('')}<button id=tgx style="display:block;width:100%;max-width:340px;margin:16px auto">← Back</button>`;
+ el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id=='tgx')return el.remove();C.toon(+b.dataset.t,()=>{},true)}};
 })();
 </script>
 <script>
