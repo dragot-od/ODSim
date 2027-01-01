@@ -5452,16 +5452,16 @@ const save=()=>{try{Camp.put()}catch(e){}};
 const ARRIVE={
  S:[['Party request received. You won the keys. You did not win the right to raid without me.','Player two has entered. I brought speech bubbles.'],
     ['Two heroes and a mothership? That is a terrible party. You need me.','I looked for a boss guide. There isn’t one. So we’re writing it.'],
-    ['Finished last, arrive last. Turns out there’s a support class. I’m taking it.','Tank is up. You do the damage. I’ve got your back. Literally.']],
+    ['Last one in. Turns out there’s a support class. I’m taking it.','Tank is up. You do the damage. I’ve got your back. Literally.']],
  L:[['Saw you getting flattened. Figured you could use a hand. Don’t make it a thing.','One headlight, full load. Move over.'],
     ['Two of you and still losing. I’ve seen this shipment before. It takes three.','Boxes up. Aim for the ugly part.'],
-    ['I finished last. Fine. Somebody has to stand where the hits land.','Nobody lifts alone. And nobody scratches my crew.']],
+    ['Three ships and no cover. Fine. Somebody has to stand where the hits land.','Nobody lifts alone. And nobody scratches my crew.']],
  C:[['You won. Good. Now pass the ball, because nobody wins a game by herself.','I’m on your wing. Stay on your feet.'],
     ['Third down. We do not punt.','I watched the tape. He leaves his middle wide open.'],
-    ['The scoreboard says I came in last. The scoreboard isn’t flying this thing.','I’m your offensive line. Nothing gets through me.']],
+    ['You three keep scoring. I’ll keep you standing.','I’m your offensive line. Nothing gets through me.']],
  P:[['I heard it from the back room. I almost didn’t come. Then I noticed you were alone.','I brought forty pages. Some of them are very sharp.'],
     ['Every time it heals, a receipt prints. Paper runs out. I checked. There’s somebody inside it, too.','I’m coming in on your other side. Quietly.'],
-    ['I came last. I know. I kept thinking about whether I’d help or be in the way.','I can’t hit very hard. I can hold on for a very long time.']]};
+    ['Sorry I’m late. I kept thinking about whether I’d help or be in the way.','I can’t hit very hard. I can hold on for a very long time.']]};
 const REPLY={S:['A party member! I’d cry, but my visor would fog up.','Three of us. This is officially a raid.','Full party. Nobody has ever been this ready for anything.'],
  L:['Didn’t ask. Glad, though.','Great. Now it’s a crew.','Four. Same as the lunch table. Let’s go to work.'],
  C:['You came. Okay. Huddle up.','Now we’ve got a front line.','That’s the whole team. Nobody leaves the field.'],
@@ -5645,12 +5645,15 @@ function run(w,order,bombs,E,keep,end){ // E: saved progress {r,step,tries}
  const game=r=>shoot(r,ships(r),{bombs:r==3?bombs:0,help:r==3?Math.min(3,E.tries||0):0},won=>{if(r<3)return counter(r+1);if(!won){E.tries=(E.tries||0)+1;keep&&save();return game(3)}put(3,'out');outro()});
  const outro=()=>film(outroFilm(w),'S',()=>film(nightFilm(),'P',()=>{E.done=1;put(0,'cust');end()}));
  if(E.step=='join')join(E.r);else if(E.step=='game')game(E.r);else if(E.step=='out')outro();else if(E.r)counter(E.r);else{E.r=0;film(introFilm(w),'S',()=>counter(0))}}
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 window.NextDay={
- start(keep){const M=Camp.M,rank=Camp.ranked(),w=M.final?M.final.winner:rank[0],order=rank.filter(x=>x!=w),bombs=Math.min(3,Camp.friends(w).filter(f=>f.done).length);
-  const E=keep?(M.epi||(M.epi={r:0,step:'cust'})):{r:0,step:'cust'};const t=document.getElementById('title');t.hidden=true;
+ start(keep){const M=Camp.M,rank=Camp.ranked(),w=M.final?M.final.winner:Camp.career(rank[0])>0?rank[0]:mix(IDS)[0],bombs=Math.min(3,Camp.friends(w).filter(f=>f.done).length);
+  const E=keep?(M.epi||(M.epi={r:0,step:'cust'})):{r:0,step:'cust'};
+  // a fresh morning draws a new order; a resumed one keeps the order it started with
+  const fresh=!E.r&&E.step=='cust';if(fresh||!E.order)E.order=fresh?mix(IDS.filter(x=>x!=w)):rank.filter(x=>x!=w);const order=E.order;save();const t=document.getElementById('title');t.hidden=true;
   run(w,order,bombs,E,keep,()=>{t.hidden=false;Camp.hub()})},
  // lunch games: the last round, just for fun
- arcade(cb){const w={Sales:'S',Logistics:'L',Cashier:'C',Print:'P'}[CR.role]||'S';const go=()=>shoot(3,[w,...IDS.filter(x=>x!=w)],{bombs:1},()=>cb(0));go()},
+ arcade(cb){const w={Sales:'S',Logistics:'L',Cashier:'C',Print:'P'}[CR.role]||'S';const go=()=>shoot(3,[w,...mix(IDS.filter(x=>x!=w))],{bombs:1},()=>cb(0));go()},
  shoot,customer,films:{introFilm,arrivalFilm,outroFilm,nightFilm}};
 })();
 </script>
