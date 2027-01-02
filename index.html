@@ -1444,7 +1444,7 @@ function trailer(id,close,short){const cv=stage.firstChild,g=cv.getContext('2d')
   // move on when the narrator has finished; never wait forever if the phone reports nothing
   const longest=Math.max(s.min,words(s.say)*.62+2.5);
   if(spoke&&TR.spoken)duck(false);
-  if(t>=s.min&&(!spoke||TR.spoken||t>=longest)){if(idx<list.length-1)begin(idx+1,now);else return close()}
+  if(t>=s.min&&(spoke?TR.spoken||t>=longest:t>=words(s.say)*.38+1)){if(idx<list.length-1)begin(idx+1,now);else return close()}
   requestAnimationFrame(frame)};requestAnimationFrame(frame)}
 function intro(){const id=++cutId;stage.style.display='flex';const bg=stage.style.background;stage.style.background='#0b0710';const seen=trGet('dt_trailer4','')=='1';
  const btn='font-size:18px;margin:2px';
@@ -9179,6 +9179,23 @@ function roll(then){const L=legacy(),title=document.getElementById('title');musi
  C().movie(scenes(L),'X',()=>{hush();card(L,()=>{title.hidden=true;then()})});
  const b=document.getElementById('cmskip');if(b)b.textContent='Skip credits ▶▶'}
 window.Credits={roll,legacy,scenes,card:then=>card(legacy(),then)};
+})();
+</script>
+<script>
+// ───── voice-over on/off, one tap from any cutscene
+(()=>{const syn=window.speechSynthesis;if(!syn)return;
+const get=k=>{try{return localStorage[k]||''}catch(e){return''}},set=(k,v)=>{try{localStorage[k]=v}catch(e){}},off=()=>get('dt_voice')=='off';
+let last=0;const say=syn.speak.bind(syn);syn.speak=u=>{if(u.text&&u.text.trim())last=Date.now();return say(u)};
+const b=document.body.appendChild(document.createElement('button'));b.id='vobtn';b.hidden=true;
+b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 3px);left:4px;z-index:60;margin:0;width:auto;padding:3px 9px;font:800 13px Nunito,system-ui,sans-serif;background:#fff;color:#1d1d2b;border:2px solid #2b2d3a;border-radius:8px';
+const label=()=>{b.textContent=off()?'🔇 Voice off':'🗣️ Voice on';b.setAttribute('aria-pressed',!off())};
+b.onpointerdown=e=>e.stopPropagation();
+b.onclick=e=>{e.stopPropagation();if(off()){set('dt_voice',get('dt_voiceprev'));try{syn.speak(new SpeechSynthesisUtterance(' '))}catch(x){}}else{set('dt_voiceprev',get('dt_voice'));set('dt_voice','off');try{syn.cancel()}catch(x){}}const s=document.getElementById('trv');if(s)s.value=off()?'off':get('dt_voice')||s.options[0].value;label()};
+const seen=el=>el&&el.checkVisibility?.();
+setInterval(()=>{const go=document.getElementById('skipm');
+ const scene=['cm','toon','sy','dayskip'].some(id=>seen(document.getElementById(id)))||(seen(go)&&!/Press start/.test(go.textContent));
+ const press=seen(go)&&/Press start/.test(go.textContent);
+ b.hidden=press||!(scene||Date.now()-last<8000);if(!b.hidden)label()},250);
 })();
 </script>
 <script>requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('boot')?.remove()))</script>
