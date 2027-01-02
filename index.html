@@ -1600,8 +1600,8 @@ function after(){const q=V.p.win?V.q:0;window.Rewards&&Rewards.sale(!!q,V.s.win,
  reg();paint();draw();snd('cash');say(q&&C.sel?'Sold both!':q?'Paper sold.':C.sel?'Select sold.':'No add-ons this time.','sys');
  const finishUp=()=>pickList([['Finish the sale',()=>{say(`Your total is ${money(C.total)}. Have a good one!`,'me');say(V.r.bye[C.sel||q?0:1]);snd('door');
   CR.v[V.r.name]=(CR.v[V.r.name]||0)+1;if(G.role=='Print'&&G.i%2||G.role=='Cashier'||G.role=='Sales'||G.role=='Logistics')G.pend=G.i;G.i++;const who=V.r,warm=V.p.win||V.s.win?Story.add(who,1):null;if(warm)say(warm,'sys');save();Story.due(who)?pickList([[`💬 ${who.name} lingers at the counter…`,()=>Story.play(who,go)]]):go()}]]);whyLost(V,finishUp)}
-function go(){if(G.pend!=null)return pickList([[G.role=='Print'?(G.pend==3?'👾 The printer is acting strange…':G.pend==1?'🚪 The printer is empty. Check the supply closet…':'🖨️ Head to the Print Department'):G.role=='Logistics'?(G.pend%2?'🛡️ Defend the aisles':'🚚 Fight on the loading dock'):G.role=='Sales'?(G.pend%2?'🃏 A customer challenges you!':G.pend==2?'⚔️ Finish the quest: the boss awaits':'⚔️ Work the sales floor'):(G.pend%2?`🛒 Cart Grand Prix: race ${(G.pend+1)/2} of 2`:`🏈 Checkout Bowl: quarter ${(CR.bowlGame?.next||0)+1}`),()=>{const i=G.pend,fin=p=>{G.rp=(G.rp||0)+p*(G.role=='Print'?2:1);delete G.pend;save();go()};
- const open_=(k,f)=>i==0?introMovie(k,f):f();if(G.role=='Print'){if(i==3)monsterRound(fin,false,'Boss battle');else if(i==1)backroomRound(fin,false,'Supply run');else open_('print',()=>printRound(i?1:0,fin,false,G.q[i]))}else if(G.role=='Logistics'){if(i%2)aisleRound(i,fin,false,`Aisle defense ${(i+1)/2} of 2`,G.truck);else truckRound(i,p=>{G.truck=p;fin(p)},false,`Truck ${i/2+1} of 2`)}else if(G.role=='Sales'){if(i%2)duelRound(fin,false,`Card duel ${(i+1)/2} of 2`,i==1);else questRound(i,fin,false,`Sales quest ${i/2+1} of 2`,G.quest||(G.quest={}))}else if(i%2)gpRound((i-1)/2,fin,false);else{const B=CR.bowlGame||={next:0,store:{}},q=B.next;bowlRound(q,p=>{if(q>=3)delete CR.bowlGame;else B.next=q+1;saveP();fin(p)},false,B.store,q?B.store.lg:undefined)}}]]);
+function go(){if(G.pend!=null)return pickList([[G.role=='Print'?(G.pend==3?'👾 The printer is acting strange…':G.pend==1?'🚪 The printer is empty. Check the supply closet…':'🖨️ Head to the Print Department'):G.role=='Logistics'?(G.pend%2?'🛡️ Defend the aisles':'🚚 Fight on the loading dock'):G.role=='Sales'?(G.pend%2?'🃏 A customer challenges you!':G.pend==2?'⚔️ Finish the quest: the boss awaits':'⚔️ Work the sales floor'):(G.pend%2?`🛒 Cart Grand Prix: race ${(G.pend+1)/2} of 2`:`🏈 Checkout Bowl: quarter ${(CR.bowlGame?.next||0)+1}`),()=>{const run=()=>{const i=G.pend,fin=p=>{G.rp=(G.rp||0)+p*(G.role=='Print'?2:1);delete G.pend;save();go()};
+ const open_=(k,f)=>i==0?introMovie(k,f):f();if(G.role=='Print'){if(i==3)monsterRound(fin,false,'Boss battle');else if(i==1)backroomRound(fin,false,'Supply run');else open_('print',()=>printRound(i?1:0,fin,false,G.q[i]))}else if(G.role=='Logistics'){if(i%2)aisleRound(i,fin,false,`Aisle defense ${(i+1)/2} of 2`,G.truck);else truckRound(i,p=>{G.truck=p;fin(p)},false,`Truck ${i/2+1} of 2`)}else if(G.role=='Sales'){if(i%2)duelRound(fin,false,`Card duel ${(i+1)/2} of 2`,i==1);else questRound(i,fin,false,`Sales quest ${i/2+1} of 2`,G.quest||(G.quest={}))}else if(i%2)gpRound((i-1)/2,fin,false);else{const B=CR.bowlGame||={next:0,store:{}},q=B.next;bowlRound(q,p=>{if(q>=3)delete CR.bowlGame;else B.next=q+1;saveP();fin(p)},false,B.store,q?B.store.lg:undefined)}};window.Challenge&&G.role!='Sales'?Challenge(G.role,G.pend,run):run()}]]);
  if(G.i>=4){G.i=3;return pickList([['Clock out',()=>end()]])}
  pickList([[G.i==2?'🥪 Lunch break, then back to work':'Next customer',G.i==2&&!G.lunch?()=>{choices([]);lunchBreak(()=>{G.lunch=1;save();visit()})}:visit]])}
 function end(booted){const rk=rank(),rp=G.rp||0,score=G.pts+rp,need=PASS[rk]+(G.role?10:0),good=!booted&&(score>=need||DT.story()),m=booted?'fired':good?'win':'rough';if(good)CR.good++;const prize=good&&window.grantCard?grantCard():null;delete CR.sv;saveP();V=null;board.style.display='none';choices([]);synth(m=='win');
@@ -9269,6 +9269,88 @@ function pump(){if(document.hidden||muted||!musicOn||sceneUp()){stopped||=Date.n
   if(m!=mood||(i%8==0&&i>=barsIn(cur)*16))pick(m);next+=step(AC,out,cur,i++,next)}}
 music=function(){clearInterval(timer);if(!musicOn)return;try{AC=AC||new AudioContext();AC.resume();if(!out||out.context!==AC){out=AC.createGain();out.gain.value=.85;out.connect(AC.destination)}stopped||=Date.now();next=0;timer=setInterval(pump,40)}catch(e){}};
 window.Jukebox={songs:SONGS,step,barsIn,now:()=>cur&&cur.name};
+})();
+</script>
+<script>
+// ───── someone walks up to the counter and starts it: the lead-in to every Cashier, Print and Logistics game
+(()=>{
+const L_=(skin,hair,style,face,shirt)=>({look:{skin,hair,style,face},shirt});
+const rk=()=>[0,1,2,2,3,4,5][rank()]||0;
+const bot={emoji:'🤖'},machine=e=>({emoji:e});
+// lines: plain = them, '>' = you, '*' = what happens
+const BOWL=[
+ ['Kyle','Strip Mall Scrubs',L_(1,2,0,0,'#4a8a4a'),['Nice lane you got here. Be a shame if somebody ran it better.','>You want to bag against me?','Four quarters. Loser tells their customers to shop at the winner’s.']],
+ ['Donna','Big Box Bruisers',L_(3,0,2,0,'#1f4aa8'),['We’ve got forty lanes, sweetie. You’ve got three.','>Then you won’t mind losing with so many watching.','Oh, I like you. Kickoff is at your register.']],
+ ['Vex','Dollar Depot Demons',L_(0,4,3,1,'#c8601c'),['Everything’s a dollar. Including your reputation.','>Keep your change. You’ll need it.','Play me. Right now. In front of the gum rack.']],
+ ['Samson','Warehouse Club Giants',L_(2,3,0,0,'#7a1f5a'),['SAMSON BUYS IN BULK. SAMSON SCORES IN BULK.','>Does Samson have a membership?','SAMSON HAS TWO. KICKOFF.']],
+ ['Ann','Drone Delivery Flyers',L_(1,1,2,2,'#18a0b0'),['Why would anyone wait in a line? We drop it on the porch.','>Because the porch never asks how their day was.','Cute. Let’s see if that’s worth any points.']],
+ ['LANE ZERO','The Self-Checkouts',bot,['UNEXPECTED ASSOCIATE IN THE BAGGING AREA.','>That’s my bagging area.','CHECKOUT BOWL. WINNER KEEPS THE LANES.']]];
+const HALF=[['Break’s over. My lane’s warmed up, how’s yours?','>Warmer.'],['You got lucky last quarter.','>Then watch me get lucky again.'],['Hope you stretched. This one counts.','>They all count.']];
+const RACE=[
+ ['Those carts in your lot? Finders keepers.','>Those are ours.','Then race me for them. Loser buys the slushies.'],
+ ['My cart has TWO cup holders. Yours has a squeaky wheel.','>The squeak is the sound of speed.'],
+ ['Carts by the alley. First one back gets them all.','>Watch the potholes. I’m not pulling you out.'],
+ ['SAMSON PUSHES FORTY CARTS BEFORE BREAKFAST.','>Then you must be very tired.','SAMSON IS NEVER TIRED. GO.'],
+ ['Rooftop course. Try not to fall off.','>Try not to fly off. I know you people.'],
+ ['CART. RETRIEVAL. IS NOW. AUTOMATED.','>Not in my lot, it isn’t.']];
+const JOB=[['a customer in a hurry','I need forty copies and my meeting started four minutes ago.','>Sit tight. I’ve got the bench.'],['a wedding planner','The programs say “Untied in Love.” UNTIED.','>We’ll tie it. Give me the file.'],['a campaign volunteer','Five hundred flyers. The election is tomorrow. The candidate is my mom.','>For your mom? Let’s go.'],['a band manager','Posters. Huge. The singer wants his head bigger.','>How much bigger?','You’ll know when he’s happy.'],['a lawyer','Every page, in order, bound. One page out of place and it’s my case.','>Nothing leaves my bench out of order.'],['the mayor’s aide','It’s for the ribbon cutting. In an hour. No pressure.','>Some pressure. I’ve got it.']];
+const CLOSET=['The printer’s bone dry. Supply closet’s in the back. Try not to take too long.','Closet again. The light back there’s been flickering since Tuesday.','Toner’s in the back. Did you move the hallway? It looks… longer.','I’m not going back there. Last time something said my name.','The back door opened by itself. Toner’s somewhere past it. I’m sorry.','It’s all wrong back there now. If you hear me calling you, that isn’t me.'];
+const PRINTER=['*The printer prints one page by itself. It says: YOU LEFT ME IN THE DARK.','*The laminator is heating up. Nobody turned it on.','*The paper cutter lifts its own arm, slowly, and waits.','*The plotter is drawing something. It’s a picture of you.','*The shredder is running. It sounds like it’s chewing your name.','*Every machine in Print turns on at once. One voice comes out of all of them.'];
+const DOCK=[['Forklift Frank','📦','Nice truck. I’ll be taking what’s on it.'],['The Hand Truck Twins','🛒','We carry. / We keep. Wave goodbye to your freight.'],['Big Foreman Moe','👷','Your shipment is on MY manifest now. Come and argue.'],['The Night Dispatcher','🌙','Nothing arrives tonight unless I say so.'],['Doorbuster Dot','🛍️','Sale’s on, hon. Everything’s free if you grab it first!'],['a driver in black','🚛','End of the road. Your freight rides with us.']];
+const AISLE=['Opening day stock. How sweet. My people will take it off your hands.','I printed coupons for your shelves. One hundred percent off.','School lists are out. I intend to leave you with nothing to sell.','Lights out. My buyers shop in the dark.','Happy holidays. I’m clearing your aisles as a gift to myself.','Black Friday. The doors open, and everything you have becomes mine.'];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function script(role,i){const l=rk();
+ if(role=='Cashier'){const t=BOWL[l];if(i%2){return{kind:'lot',game:'CART GRAND PRIX',head:'RACE CHALLENGE!',name:t[0],who:t[2],lines:i>1?['Rematch. Same lot. I’ve been stretching.','>Stretch all you want.']:RACE[l]}}
+  const q=Math.min(3,CR.bowlGame?.next||0),half=q>0,lg=half?CR.bowlGame?.store?.lg??l:l,u=BOWL[lg]||t;
+  return{kind:'lane',game:'CHECKOUT BOWL',head:half?`QUARTER ${q+1}`:'CHALLENGER!',name:u[0],sub:u[1],who:u[2],lines:half?HALF[q-1]:u[3]}}
+ if(role=='Print'){if(i==1)return{kind:'dark',game:'THE BACKROOM',head:'SUPPLY RUN',name:'Dee',who:L_(1,2,3,0,'#4a6a9a'),lines:[CLOSET[l],'>Two minutes. If I’m not back, send coffee.']};
+  if(i==3)return{kind:'dark',game:'MONSTER PRINTER',head:'IT FOLLOWED YOU',name:'Print Department',who:machine(['🖨️','📄','✂️','🗺️','🗑️','🖨️'][l]),lines:[PRINTER[l],'>Okay. You want a fight? Let’s unjam you.']};
+  const j=JOB[(l+(i?3:0))%6];return{kind:'print',game:'THE PRINT BENCH',head:'RUSH ORDER!',name:cap(j[0]),who:L_((l+i)%4,(l*2+i)%5,(l+i)%4,(l+i)%3,['#8a4a9a','#2f8a6a','#b0503a','#3a6ab0','#4a4a5a','#a08030'][l]),lines:j.slice(1)}}
+ if(i%2)return{kind:'aisle',game:'AISLE DEFENSE',head:'THE LIQUIDATOR',name:'The Liquidator',who:{...L_(0,4,0,2,'#23222c'),dim:1},lines:i>1?['You held once. I brought more buyers.','>Bring them. The shelves are ready.']:[AISLE[l],'>Not one shelf. Not today.']};
+ const d=DOCK[l];return{kind:'dock',game:'DOCK FURY',head:i?'SECOND TRUCK':'THE TRUCK IS HERE',name:cap(d[0]),who:{...L_(...[[2,3,0,0,'#c8601c'],[1,0,1,0,'#3a6a4a'],[3,4,0,0,'#7a4a2a'],[0,4,2,1,'#1f2a5a'],[1,1,2,1,'#c83a7a'],[0,0,1,2,'#14141c']][l]),prop:d[1]},lines:i?['Back for the second load? So are we.','>Then you can drop that one too.']:[d[2],'>Drop the boxes and nobody gets sorted.']}}
+const BG={lane:['#2a0b52','#c8102e'],lot:['#1a4a8a','#5a6070'],print:['#1f4aa8','#101a3a'],dark:['#05040c','#1d1426'],aisle:['#3a0a14','#14060a'],dock:['#5a2a10','#1c1420']};
+function play(role,i,then){const s=script(role,i);
+ const el=document.body.appendChild(document.createElement('div'));el.id='chal';el.style.cssText='position:fixed;inset:0;z-index:9;background:#0b0618;padding-top:calc(env(safe-area-inset-top,0px) + 30px);display:flex;flex-direction:column;align-items:center;padding-bottom:6px';
+ const cv=el.appendChild(document.createElement('canvas'));cv.width=720;cv.height=1280;cv.style.cssText='flex:1;min-height:0;max-width:100%;aspect-ratio:9/16;touch-action:none';
+ const sk=el.appendChild(document.createElement('button'));sk.id='chskip';sk.textContent='Skip ▶▶';sk.style.margin='4px';
+ const g=cv.getContext('2d');let n=0,at=performance.now(),t0=at,out=0,over=false;
+ const end=()=>{if(over)return;over=true;removeEventListener('keydown',kd,true);el.remove();then()};
+ const tap=()=>{if(out)return;const line=s.lines[n].replace(/^[>*]/,''),full=line.length/45;if((performance.now()-at)/1000<full)at-=full*1000;else if(++n>=s.lines.length){n--;out=performance.now();note(196,.18,.1,'sawtooth');setTimeout(()=>note(392,.35,.1,'square'),140);setTimeout(end,1100)}else{at=performance.now();note(520,.05,.05,'square')}};
+ const kd=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)tap()}};addEventListener('keydown',kd,true);
+ cv.onpointerdown=e=>{e.preventDefault();tap()};sk.onclick=end;
+ [220,277,330,440].forEach((f,k)=>setTimeout(()=>el.isConnected&&note(f,.14,.08,'square'),k*95));
+ const rr=(x,y,w,h,c,r=0,line)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();if(line){g.strokeStyle=line;g.lineWidth=3;g.stroke()}};
+ const tx=(t,x,y,z,c='#fff',max=340,edge)=>{g.font=`900 ${z}px Nunito,sans-serif`;g.textAlign='center';g.textBaseline='middle';if(edge){g.lineJoin='round';g.lineWidth=6;g.strokeStyle=edge;g.strokeText(t,x,y,max)}g.fillStyle=c;g.fillText(t,x,y,max)};
+ const em=(e,x,y,z)=>{g.font=`${z}px serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(e,x,y)};
+ const wrap=(t,w,z)=>{g.font=`800 ${z}px Nunito,sans-serif`;const rows=[''];for(const word of t.split(' ')){const k=rows.length-1,next=rows[k]?rows[k]+' '+word:word;if(g.measureText(next).width>w&&rows[k])rows.push(word);else rows[k]=next}return rows};
+ const ease=u=>1-Math.pow(1-Math.max(0,Math.min(1,u)),3);
+ function backdrop(t){const q=g.createLinearGradient(0,0,0,640);q.addColorStop(0,BG[s.kind][0]);q.addColorStop(1,BG[s.kind][1]);rr(0,0,360,640,q);
+  g.save();g.translate(180,250);g.rotate(t*.15);g.fillStyle='#ffffff10';for(let k=0;k<14;k++){g.rotate(Math.PI/7);g.beginPath();g.moveTo(0,0);g.lineTo(520,-38);g.lineTo(520,38);g.fill()}g.restore();
+  rr(0,372,360,268,'#0006');
+  if(s.kind=='lane'||s.kind=='print'){rr(0,372,360,30,'#c9ccd6');rr(0,402,360,34,'#7a4a2a');em(s.kind=='lane'?'🛒':'📄',36,352,34);em(s.kind=='lane'?'🍬':'🖨️',324,354,34)}
+  if(s.kind=='lot')for(let k=0;k<6;k++){rr(k*70+(t*40%70)-60,400,34,5,'#ffd23f')}
+  if(s.kind=='dock'||s.kind=='aisle')for(let k=0;k<5;k++){em('📦',30+k*75,384-(k%2)*26,40)}
+  if(s.kind=='dark'){const f=Math.sin(t*23)>.93?0:1;g.globalAlpha=.28*f;g.beginPath();g.moveTo(180,40);g.lineTo(40,420);g.lineTo(320,420);g.fillStyle='#fff6c4';g.fill();g.globalAlpha=1}}
+ function them(t){const x=226+(1-ease((t-.1)/.5))*260,y=246+Math.sin(t*2.2)*3,w=s.who;
+  if(w.emoji){const shake=s.kind=='dark'?Math.sin(t*30)*2:0;g.shadowColor=s.kind=='dark'?'#ff2040':'#ffd23f';g.shadowBlur=34;em(w.emoji,x+shake,y+6,150);g.shadowBlur=0}
+  else{avatar(g,x,y,1.4,0,{...w.look},w.shirt,'');if(w.prop)em(w.prop,x+66,y+30,58);if(w.dim){g.fillStyle='#0b0414b0';g.beginPath();g.ellipse(x,y-100,56,60,0,0,7);g.fill();g.fillStyle='#ff4050';g.fillRect(x-24,y-108,14,5);g.fillRect(x+10,y-108,14,5)}}}
+ function frame(now){if(!el.isConnected)return;const t=(now-t0)/1000,lt=(now-at)/1000,line=s.lines[n],mine=line[0]=='>',nar=line[0]=='*',text=line.replace(/^[>*]/,'');
+  g.setTransform(2,0,0,2,0,0);backdrop(t);them(t);
+  avatar(g,72-(1-ease((t-.25)/.5))*220,380,1.08,0,{...myLook()},outfit,'');
+  // who it is
+  const h=ease(t/.35);g.save();g.translate(180,34);g.scale(h,h);rr(-160,-22,320,44,'#c8102e',10,'#ffd23f');tx(s.head,0,1,22,'#fff',300,'#14041f');g.restore();
+  tx(s.name.toUpperCase(),226,78,17,'#ffd23f',250,'#14041f');if(s.sub)tx(s.sub,226,97,12,'#fff',250,'#14041f');
+  // what's said
+  const who=nar?'':mine?(CR.name||'You'):s.name,rows=wrap(text,304,17);let left=Math.floor(lt*45);
+  rr(10,458,340,140,nar?'#1b1230':mine?'#e9f7ee':'#fffdf2',16,mine?'#2c9c5a':nar?'#8a7ac8':'#c8102e');
+  if(who){rr(24,446,Math.min(220,g.measureText(who).width+60),26,mine?'#2c9c5a':'#c8102e',13);tx(who,24+Math.min(220,g.measureText(who).width+60)/2,459,13)}
+  rows.forEach((row,k)=>{const part=row.slice(0,Math.max(0,left));left-=row.length+1;tx(part,180,528+(k-(rows.length-1)/2)*23,17,nar?'#e8e0ff':'#14101f',320)});
+  tx('tap ▶',320,584,11,mine||!nar?'#6a5f86':'#c9c4e8');
+  if(out){const u=(now-out)/1000,z=1+Math.max(0,.25-u)*8;g.fillStyle=`rgba(11,6,24,${Math.min(.9,u*5)})`;g.fillRect(0,0,360,640);g.save();g.translate(180,300);g.rotate(-.06);g.scale(z,z);tx(s.game,0,0,38,'#fff27a',330,'#c8102e');g.restore()}
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)}
+window.Challenge=(role,i,then)=>{try{play(role,i,then)}catch(e){console.error(e);document.getElementById('chal')?.remove();then()}};
+window.Challenge.script=script;
 })();
 </script>
 <script>requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('boot')?.remove()))</script>
