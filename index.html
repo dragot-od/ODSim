@@ -5438,7 +5438,7 @@ function room(sc){const cast=sc.cast,food=(sc.items||[]).filter(e=>FOOD[e]),draw
   if(n==1){a.em(g,food[0]||'🥪',126,ty-4,44);a.em(g,'🥤',240,ty-6,38)}else xs.forEach((x,i)=>a.em(g,['🍜','🥩','🥗','☕'][['S','L','C','P'].indexOf(cast[i])],x,ty-2,n>3?28:36));
   if(n>2)a.em(g,'🍩',n>3?180:125,ty+16,26)};
  return sc}
-window.lunchBreak=next=>{if(window.Camp&&Camp.on){let id=String(slot).slice(1);try{clearInterval(cheese)}catch(_){}Camp.movie(scenes(id),id,()=>{try{music()}catch(_){}next()})}else arcade(next)};
+window.lunchBreak=next=>{if(window.Camp&&Camp.on){let id=String(slot).slice(1);try{clearInterval(cheese)}catch(_){}Camp.movie(scenes(id),id,()=>{try{music()}catch(_){}next()})}else lunchTime(next)};
 window.lunchScenes=scenes;
 })();
 </script>
@@ -5823,6 +5823,32 @@ C.toon=(i,then,replay)=>{const T=TOONS[i],M=C.M;if(!T)return then();if(M&&!repla
 C.gallery=()=>{const M=C.M,seen=M?.toons||[],el=document.body.appendChild(document.createElement('div'));el.id='tgal';el.style.cssText='position:fixed;inset:0;z-index:12;background:#14081f;color:#fff;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 50px) 16px 24px;text-align:center';
  el.innerHTML=`<h2 style="margin:4px">🎞️ Meanwhile…</h2><p style="color:#c9c4e8">${seen.length} of ${TITLES.length} unlocked. Finish a rank to unlock its cartoon.</p>${TITLES.map((n,i)=>`<button data-t=${i} ${seen.includes(i)?'':'disabled'} style="display:block;width:100%;max-width:340px;margin:8px auto">${seen.includes(i)?`▶ ${RANK[i]}: ${n}`:`🔒 ${RANK[i]}`}</button>`).join('')}<button id=tgx style="display:block;width:100%;max-width:340px;margin:16px auto">← Back</button>`;
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id=='tgx')return el.remove();C.toon(+b.dataset.t,()=>{},true)}};
+})();
+</script>
+<script>
+// Custom Game: every game in one place, with a spoiler warning. Also what opens at the custom lunch break.
+(()=>{
+const no=()=>{};
+const GROUPS=[
+ ['⚔️ Sales',[['prsb','Sales Quest',()=>questRound(null,no,true,'Sales quest')],['prdu','Card Duel',()=>duelRound(no,true,'Card duel')]]],
+ ['🚚 Logistics',[['prtk','Dock Fury',()=>truckRound(0,no,true)],['prad','Aisle Defense',()=>tdPick()]]],
+ ['🏈 Cashier',[['prbw','Checkout Bowl',()=>bowlPick()],['prgp','Cart Grand Prix',()=>gpPick()]]],
+ ['🖨️ Print',[['prbk','The Backroom'],['prmb','Monster Printer',()=>monsterPick()]]],
+ ['🚀 The finale',[['ndg','The Next Day shooter',()=>NextDay.arcade(no)]]],
+ ['📼 Classics',[['prac','Workbench',()=>introMovie('print',()=>printRound(0,no,true))],['prbag','Bagging',()=>introMovie('cashier',()=>bagRound(0,no,true))],['prct','Cart Run',()=>introMovie('cart',()=>cartRound(0,no,true))],['prcl','Cleanup',()=>introMovie('clean',()=>cleanRound(0,no,true))],['prrh','Truck rhythm',()=>truckRhythm(0,no,true)],['prab','Sales battle',()=>battleRound(0,no,true)],['prbb','Boss battle',()=>battleRound(3,no,true)]]]];
+let floors=null; // the Backroom's floor picker is built by its own button, so borrow it
+const css=document.head.appendChild(document.createElement('style'));
+css.textContent='#prbox,#title #prrh,#title #prbk,#title #prmb,#title #prtk,#title #prad,#title #prsb,#title #prdu,#title #prbw,#title #prgp,#title #prac,#title #prbag,#title #prct,#title #prcl,#title #prbs{display:none!important}'
++'#ltg{position:fixed;inset:0;z-index:8;background:#14081f;color:#fff;overflow:auto;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 46px) 12px 28px}#ltg .in{max-width:440px;margin:auto}#ltg .warn{background:#ffd23f;color:#14081f;border:5px solid #c8102e;border-radius:14px;padding:14px 12px;margin:10px 0 16px;font-weight:900;font-size:22px;line-height:1.25}#ltg .warn b{display:block;font-size:26px;white-space:nowrap;color:#c8102e;letter-spacing:1px}#ltg h3{margin:16px 0 6px;text-align:left;font-size:17px}#ltg .row{display:flex;flex-wrap:wrap;gap:8px}#ltg .row button{text-align:center;justify-content:center;flex:1 1 44%;margin:0;padding:12px 6px}#ltg #ltback{display:block;width:100%;margin-top:22px;background:#c8102e;color:#fff;padding:12px}';
+function open_(next){
+ if(document.getElementById('ltg'))return;const el=document.body.appendChild(document.createElement('div'));el.id='ltg';
+ el.innerHTML=`<div class=in><h2 style="margin:0">🥪 Lunch Time Games</h2><div class=warn role=alert><b>⚠️ SPOILER WARNING ⚠️</b>Not recommended if you have not played the Campaign. These games contain story spoilers.</div>${GROUPS.map(([n,l])=>`<h3>${n}</h3><div class=row>${l.map(([id,label])=>`<button data-g=${id}>${label}</button>`).join('')}</div>`).join('')}<button id=ltback>${next?'Back to work ▶':'← Back'}</button></div>`;
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ltback'){el.remove();if(next)next();return}
+  const id=b.dataset.g,game=GROUPS.flatMap(g=>g[1]).find(x=>x[0]==id);snd('tap');if(game[2])game[2]();else floors?.()}}
+window.lunchTime=open_;
+function tidy(){const go=$('go');if(!go)return;const old=$('prbk');if(old&&old.onclick)floors=old.onclick;
+ if($('lt'))return;const b=document.createElement('button');b.id='lt';b.textContent='🥪 Lunch Time Games';b.style.cssText='display:block;width:100%;margin:8px 0';b.onclick=()=>open_();($('rsm')||go).insertAdjacentElement('afterend',b)}
+const t=title;title=()=>{t();tidy()};tidy();
 })();
 </script>
 <script>
