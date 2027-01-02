@@ -1587,7 +1587,7 @@ function tactic(what,p,pen){const sel=what=='sel';ui((V.clues.length?'What you�
  const win=DT.story()?Math.random()<.92:kind=='never'?false:kind=='earn'?earned&&Math.random()<.95-rank()*.03-pen*.07:d>0||(d==0&&Math.random()<.5),o={what,k,win,p,d,why:kind=='never'?'never':kind=='earn'&&!earned?'locked':''};if(sel){V.s=o;reveal(V.p,()=>reveal(V.s,()=>{if(V.p.win||V.s.win)return after();G.f++;coach(after)}))}else{V.p=o;offer('sel')}}]))}
 function reveal({what,k,win,p,why},done){const sel=what=='sel',r=V.r;board.style.display='none';choices([]);
  if(win){G.pts+=sel?(G.day=='dm'?8:5):p*(G.day=='friday'?2:1)}
- vignette([['You',sel?TACT[k][1].replace(/[“”]/g,'')+' Want Select for $49? It comes with $50 in print.':`How about ${V.q==1?'a ream':'a '+V.q+'-ream case'}? ${TACT[k][1].replace(/[“”]/g,'')}`],[r.name,'Hmm...'],[r.name,win?YAY[k]:why=='never'?'Oh, that never works on me.':why=='locked'?'Almost... but you’d have to earn that one.':NAH[k]]],{look:look(r),shirt:r.look[2],prop:sel?'💳':'📦',stamp:win?'SOLD!':'NO SALE'},()=>done())}
+ vignette([['You',sel?TACT[k][1].replace(/[“”]/g,'')+' Want Select for $49? It comes with $50 in print.':`How about ${V.q==1?'a ream':'a '+V.q+'-ream case'}? ${TACT[k][1].replace(/[“”]/g,'')}`],[r.name,'Hmm...'],[r.name,win?YAY[k]:why=='never'?'Oh, that’s not working on me today.':why=='locked'?'Almost... but you’d have to earn that one.':NAH[k]]],{look:look(r),shirt:r.look[2],prop:sel?'💳':'📦',stamp:win?'SOLD!':'NO SALE'},()=>done())}
 // A manager talk can only follow a customer who turned down BOTH paper and Select (4 chances a shift).
 // ODDS stays the per-shift chance of reaching each talk; the back office and boot-out also take at least two of those customers.
 function talkLevel(k,rk,u){const q=(.2+rk*.05)**2,P=i=>[1,4,6,4,1][i]*q**i*(1-q)**(4-i),any=1-P(0),T=ODDS[rk].map((x,i)=>Math.min(1,x/100*(i>=2?DT.pick([0,1,1.6,2]):1)));
@@ -9037,7 +9037,7 @@ window.dayFront=(g,W,H,cy)=>{const d=day();if(!d)return;g.save();
 // ───── why a sale got away (numbers stay hidden)
 window.whyLost=(V,then)=>{if(DT.core())return then();const first=V.r.name.replace(/^(Captain|Mr\.|Big) /,'').split(' ')[0],who=/^Mr\./.test(V.r.name)?V.r.name:first;
  const line=(label,o)=>{if(!o||o.win)return'';let why;
-  if(o.why=='never')why=`That approach never works on ${who}.`;
+  if(o.why=='never')why=`That approach wasn’t going to work on ${who} today.`;
   else if(o.why=='locked')why=`${who} needed to warm up first. Land more good answers before you pitch that way.`;
   else if(o.d>=-1)why='So close.'+(label=='Paper'&&V.q>1?` The ${V.q}-ream case was a stretch.`:' It could have gone either way.');
   else if(o.d>=-3)why=label=='Paper'&&V.q>1?`Not quite. A smaller order would have been easier than the ${V.q}-ream case.`:'Not quite. That side of you wasn’t strong enough for this one.';
