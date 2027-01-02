@@ -9199,5 +9199,77 @@ setInterval(()=>{const go=document.getElementById('skipm');
  b.hidden=press||!(scene||Date.now()-last<8000);if(!b.hidden)label()},250);
 })();
 </script>
+<script>
+// ───── the store's jukebox: real songs for the menus and the counter, in place of the old 16-note loop
+(()=>{
+const N={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const midi=s=>{const m=s.match(/^([A-G][#b]?)(\d)$/);return 12*(+m[2]+1)+N[m[1]]};
+const KIND={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],6:[0,4,7,9],m6:[0,3,7,9]};
+const chord=s=>{const m=s.match(/^([A-G][#b]?)(.*)$/);return{root:N[m[1]],iv:KIND[m[2]]}};
+// each bar is eight eighth-notes: a note name, "." for a rest, "-" to hold
+const S=(o)=>{const part=p=>({ch:p[0].split(' ').map(chord),mel:p[1].map(b=>b.split(' '))});return{...o,A:part(o.A),B:part(o.B)}};
+const SONGS=[
+ S({name:'Opening Shift',mood:'menu',bpm:116,swing:0,style:'pop',lead:'square',
+  A:['C G Am F C G F G',['E5 - G5 E5 C5 - D5 E5','D5 - - B4 . G4 B4 D5','C5 - E5 C5 A4 - B4 C5','A4 - C5 - F5 E5 D5 C5','E5 - G5 E5 C6 - B5 G5','D5 - G5 - B5 A5 G5 D5','F5 E5 F5 A5 - G5 F5 E5','D5 - - - . G4 A4 B4']],
+  B:['F G Em Am F G C C',['A5 - A5 G5 F5 - A5 -','G5 - G5 F5 D5 - B4 D5','G5 - - E5 B4 - E5 G5','A5 - - - E5 - C5 E5','F5 - A5 - C6 - A5 F5','G5 - B5 - D6 B5 G5 F5','E5 - G5 - C6 - - -','. . G4 C5 E5 G5 C6 .']]}),
+ S({name:'Name Tag Strut',mood:'menu',bpm:104,swing:.12,style:'funk',lead:'sawtooth',
+  A:['Am7 D7 Am7 D7 Fmaj7 E7 Am7 E7',['A4 . C5 A4 . E5 D5 C5','D5 . . F#5 E5 D5 C5 A4','. A4 C5 E5 . G5 E5 -','F#5 E5 D5 . A4 . . .','A5 - G5 E5 . C5 E5 F5','E5 . G#4 B4 D5 - B4 -','C5 . A4 . E5 - A4 .','. . . . E4 G#4 B4 D5']],
+  B:['Cmaj7 Bm7 E7 Am7 Fmaj7 Em7 Dm7 E7',['G5 - - E5 B4 - E5 G5','F#5 - - D5 A4 - D5 F#5','G#5 - E5 - B4 D5 E5 -','E5 - C5 - A4 - . .','A5 - E5 C5 F5 - E5 C5','G5 - D5 B4 E5 - D5 B4','F5 - E5 D5 C5 - D5 F5','E5 - - - . . . .']]}),
+ S({name:'Express Lane',mood:'store',bpm:96,swing:0,style:'bossa',lead:'triangle',
+  A:['Dm7 G7 Cmaj7 A7 Dm7 G7 Cmaj7 A7',['F5 - . E5 D5 - A4 -','B4 - D5 - F5 - E5 D5','E5 - - - . G4 B4 D5','C#5 - E5 - G5 - E5 -','F5 - A5 - . F5 D5 -','D5 - B4 - G4 - A4 B4','C5 - E5 - G5 B5 - -','A5 - G5 E5 C#5 - . .']],
+  B:['Fmaj7 Fm6 Em7 A7 Dm7 G7 Cmaj7 C6',['A5 - - G5 E5 - C5 -','G#5 - - F5 D5 - C5 -','G5 - E5 - B4 - D5 -','C#5 - - - A4 - . .','D5 E5 F5 - A5 - F5 -','G5 - F5 - D5 - B4 -','E5 - - - - - - -','. . . . A4 C5 D5 E5']]}),
+ S({name:'Paper Trail',mood:'store',bpm:100,swing:.16,style:'funk',lead:'square',
+  A:['Em7 A7 Em7 A7 Cmaj7 D6 Em7 B7',['. E5 G5 - B5 - A5 G5','E5 - C#5 - . . A4 B4','. E5 G5 - D5 - E5 -','. . C#5 E5 G5 - . .','E5 - G5 - B5 - G5 E5','F#5 - A5 - B5 A5 F#5 D5','E5 - - . B4 D5 E5 .','D#5 - F#5 - A5 - . .']],
+  B:['Gmaj7 F#m7 Em7 A7 Gmaj7 F#m7 Am7 B7',['D5 - B4 D5 F#5 - - -','C#5 - A4 C#5 E5 - - -','B4 - G4 B4 D5 - E5 G5','A5 - G5 - E5 - C#5 -','B5 - A5 F#5 D5 - F#5 -','A5 - F#5 - C#5 - E5 -','G5 - E5 C5 A4 - C5 E5','F#5 - - - D#5 - . .']]}),
+ S({name:'Lunch Rush',mood:'store',bpm:122,swing:.3,style:'swing',lead:'triangle',
+  A:['F Dm7 Gm7 C7 F D7 Gm7 C7',['C5 - A4 C5 F5 - E5 D5','F5 - D5 - A4 - C5 -','Bb4 - D5 F5 - D5 Bb4 -','E5 - G5 - Bb5 - G5 E5','F5 - - C5 A4 - C5 F5','F#5 - D5 - C5 - A4 -','G5 - Bb5 A5 G5 - D5 -','E5 - C5 - . . . .']],
+  B:['Bbmaj7 Bm7 F D7 Gm7 C7 F C7',['D5 - F5 - A5 - F5 D5','D5 - F#5 - A5 - . .','C5 - F5 - A5 - C6 -','A5 - F#5 - D5 - C5 -','Bb4 - D5 - G5 - Bb5 -','A5 G5 E5 - C5 - E5 G5','F5 - - - - - . .','. . . . G4 Bb4 C5 E5']]}),
+ S({name:'Slow Afternoon',mood:'store',bpm:78,swing:.22,style:'lofi',lead:'sine',
+  A:['Cmaj7 Am7 Fmaj7 G7 Em7 Am7 Dm7 G7',['G5 - - E5 - - B4 -','C5 - - - E5 - G5 -','A5 - - E5 - C5 - -','D5 - - - . . B4 D5','G5 - - B5 - - D5 -','E5 - - C5 - - A4 -','F5 - E5 - D5 - C5 -','B4 - - - - - . .']],
+  B:['Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Fm6 Cmaj7 G7',['C5 - E5 - A5 - - -','B4 - D5 - G5 - - -','A4 - C5 - F5 - E5 -','E5 - - - - - . .','A5 - - C6 - - A5 -','G#5 - - F5 - - D5 -','E5 - - - G4 - B4 -','D5 - - - . . . .']]}),
+];
+const FORM=['A','A','B','A'];
+const noise=new WeakMap();
+function tone(ac,out,f,t,len,vol,type,cut){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;let n=o;if(cut){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cut;o.connect(fl);n=fl}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(vol*.55,t+len*.6+.012);g.gain.exponentialRampToValueAtTime(.0004,t+len+.06);n.connect(g);g.connect(out);o.start(t);o.stop(t+len+.08)}
+function hiss(ac,out,t,len,vol,hi){let b=noise.get(ac);if(!b){b=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise.set(ac,b)}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hi;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0004,t+len);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+len+.02)}
+const kick=(ac,out,t,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.11);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0004,t+.14);o.connect(g);g.connect(out);o.start(t);o.stop(t+.16)};
+const barsIn=s=>FORM.reduce((n,k)=>n+s[k].ch.length,0);
+// play eighth-note number i of a song at time t; returns how long that eighth lasts
+function step(ac,out,song,i,t){const e=30/song.bpm,st=i%8;let bar=Math.floor(i/8)%barsIn(song),k=0;while(bar>=song[FORM[k]].ch.length){bar-=song[FORM[k]].ch.length;k++}
+ const p=song[FORM[k]],c=p.ch[bar],sty=song.style,at=t+(st%2?e*song.swing:0),round=Math.floor(i/8/barsIn(song));
+ // tune (second time through each song it climbs in with a soft harmony)
+ const m=p.mel[bar],n=m[st];if(n&&n!='.'&&n!='-'){let len=1;while(m[st+len]=='-')len++;const soft={square:.017,sawtooth:.015,triangle:.04,sine:.045}[song.lead],f=hz(midi(n));tone(ac,out,f,at,e*len*.92,soft,song.lead,song.lead=='square'||song.lead=='sawtooth'?2600:0);if(k==3||round%2)tone(ac,out,f/2,at,e*len*.8,.012,'triangle')}
+ // bass
+ const low=36+c.root,b=(iv,l=1,v=.07)=>tone(ac,out,hz(low+iv),at,e*l*.9,v,'triangle',700);
+ if(sty=='pop'){if(st==0)b(0,2);if(st==3)b(0);if(st==4)b(7,2);if(st==6)b(12)}
+ else if(sty=='funk'){if(st==0)b(0,1,.085);if(st==3)b(12,1,.05);if(st==4)b(0);if(st==6)b(c.iv[2]);if(st==7)b(c.iv[3]??12)}
+ else if(sty=='bossa'){if(st==0)b(0,3);if(st==3)b(7);if(st==4)b(7,3);if(st==7)b(0)}
+ else if(sty=='swing'){if(st%2==0)b([0,c.iv[1],c.iv[2],c.iv[3]??9][st/2],2,.065)}
+ else{if(st==0)b(0,4,.075);if(st==5)b(7,3,.05)}
+ // chords
+ const comp={pop:[0,2,3,5,6],funk:[2,5,7],bossa:[0,3,6],swing:[3,7],lofi:[0,4]}[sty];
+ if(comp.includes(st))c.iv.forEach((iv,j)=>tone(ac,out,hz(60+(c.root+iv)%12),at+(sty=='lofi'?j*.028:0),sty=='lofi'?e*3.6:e*(sty=='pop'?.8:.9),sty=='lofi'?.017:.011,sty=='lofi'?'sine':'triangle',1900));
+ // drums
+ if(sty=='pop'||sty=='funk'){if(st==0||st==4||(sty=='funk'&&st==5))kick(ac,out,at,.11);if(st==2||st==6)hiss(ac,out,at,.11,.03,1800);hiss(ac,out,at,.03,st%2?.008:.014,7000)}
+ else if(sty=='bossa'){if(st==0||st==4)kick(ac,out,at,.07);if([0,3,6].includes(st))hiss(ac,out,at,.025,.02,3500);hiss(ac,out,at,.04,st%2?.006:.01,8000)}
+ else if(sty=='swing'){if(st==0||st==4)kick(ac,out,at,.05);if([0,2,3,4,6,7].includes(st))hiss(ac,out,at,.07,st==3||st==7?.009:.014,6500)}
+ else{if(st==0||st==5)kick(ac,out,at,.09);if(st==4)hiss(ac,out,at,.16,.022,1500);if(st%2==0)hiss(ac,out,at,.025,.007,6000)}
+ return e}
+// ── which song, and when
+let cur=null,i=0,next=0,mood='',stopped=0,out=null;const turn={menu:0,store:Math.random()*4|0};
+const moodNow=()=>{const t=document.getElementById('title');return t&&!t.hidden&&t.checkVisibility()?'menu':'store'};
+const pick=m=>{const list=SONGS.filter(s=>s.mood==m);cur=list[turn[m]++%list.length];mood=m;i=0};
+function pump(){if(document.hidden||muted||!musicOn||sceneUp()){stopped||=Date.now();next=0;return}
+ const now=AC.currentTime;if(!next||next<now){next=now+.06;if(stopped&&Date.now()-stopped>6000)mood='';stopped=0}
+ while(next<now+.18){const m=moodNow();
+  // change songs between bars when you move between menu and counter, or once a song has played through twice
+  if(m!=mood||(i%8==0&&i>=barsIn(cur)*16))pick(m);next+=step(AC,out,cur,i++,next)}}
+music=function(){clearInterval(timer);if(!musicOn)return;try{AC=AC||new AudioContext();AC.resume();if(!out||out.context!==AC){out=AC.createGain();out.gain.value=.85;out.connect(AC.destination)}stopped||=Date.now();next=0;timer=setInterval(pump,40)}catch(e){}};
+window.Jukebox={songs:SONGS,step,barsIn,now:()=>cur&&cur.name};
+})();
+</script>
 <script>requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('boot')?.remove()))</script>
 </body></html>
