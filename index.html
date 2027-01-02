@@ -135,7 +135,8 @@ const SCENE=`<svg viewBox="0 0 320 180" role="img" aria-label="An angry manager 
 let musicOn=true,timer,step=0;
 const TUNE=[523,0,659,784,0,659,587,0,698,880,0,698,659,587,523,0],BASS=[131,165,147,196];
 function note(f,l,v,type){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(AC.destination);o.start();o.stop(a+l)}
-function music(){clearInterval(timer);if(!musicOn)return;try{AC=AC||new AudioContext();AC.resume();timer=setInterval(()=>{if(document.hidden)return;const t=TUNE[step%16];if(t)note(t,.22,.025,'triangle');if(step%2==0)note(BASS[(step>>2)%4]*(step%4?1.5:1),.3,.03,'sine');step++},230)}catch(e){}}
+function sceneUp(){const w=document.body.clientWidth*.9,h=document.body.clientHeight*.8;return[...document.body.children].some(e=>e.tagName=='DIV'&&e.id!='title'&&e.offsetWidth>=w&&e.offsetHeight>=h&&getComputedStyle(e).position=='fixed'&&e.checkVisibility()&&e.querySelector('canvas'))}
+function music(){clearInterval(timer);if(!musicOn)return;try{AC=AC||new AudioContext();AC.resume();timer=setInterval(()=>{if(document.hidden||sceneUp())return;const t=TUNE[step%16];if(t)note(t,.22,.025,'triangle');if(step%2==0)note(BASS[(step>>2)%4]*(step%4?1.5:1),.3,.03,'sine');step++},230)}catch(e){}}
 document.addEventListener('pointerdown',()=>{if(!timer)music()});
 $('music').onclick=e=>{musicOn=!musicOn;e.target.textContent=musicOn?'Music on':'Music off';music()};
 function draw(beep){const cv=$('c'),d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth/3,H=cv.clientHeight/3,k=3*d,tall=W<=H,g=cv.getContext('2d'),L=C.look,p=C.pat,K='#2b2230';
@@ -1187,7 +1188,7 @@ const oldLocker=locker;locker=()=>{oldLocker();const c=$('title').firstElementCh
 let cheese;
 function synth(win){clearInterval(cheese);clearInterval(timer);if(muted||!musicOn)return;try{AC=AC||new AudioContext();AC.resume();let i=0;
  const lead=win?[523,0,523,659,784,0,880,784,1047,0,988,880,784,880,1047,1047]:[440,0,0,392,349,0,330,0,294,0,330,349,330,0,262,0],bass=win?[131,175,196,131]:[110,87,98,82];
- cheese=setInterval(()=>{const b=bass[(i>>2)%4];note(i%2?b*2:b,.14,.06,'sawtooth');const m=lead[i%16];if(m){note(m,.3,.03,'square');note(m*1.007,.3,.025,'sawtooth')}
+ cheese=setInterval(()=>{if(sceneUp())return;const b=bass[(i>>2)%4];note(i%2?b*2:b,.14,.06,'sawtooth');const m=lead[i%16];if(m){note(m,.3,.03,'square');note(m*1.007,.3,.025,'sawtooth')}
   if(i%4==0)note(60,.2,.15,'sine');if(i%4==2){note(190,.12,.08,'square');note(3100,.08,.015,'square')}note(7000,.03,.008,'square');i++},win?150:230)}catch(e){}}
 
 // Cutscenes
