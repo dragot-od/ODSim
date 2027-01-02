@@ -57,6 +57,7 @@ button{font-size:13px}button:only-child{grid-column:1/-1}#log,#reg{font-size:12.
  body{width:min(100vw,100vh);height:100%;margin:0 auto;transform:translateZ(0);position:relative;box-shadow:0 0 0 3px #ffd23f55,0 0 60px #000}
 }
 </style>
+<style id=boot>html{background:#0b0414!important}body{opacity:0!important}</style>
 </head><body>
 <main>
 <header><span>Depot Time</span><span id="hud"></span><button id="music" style="margin:0 0 0 auto;padding:2px 8px">Music on</button><button id="mute" style="margin:0;padding:2px 8px">Sound on</button><span id="goals"></span></header>
@@ -9180,4 +9181,5 @@ function roll(then){const L=legacy(),title=document.getElementById('title');musi
 window.Credits={roll,legacy,scenes,card:then=>card(legacy(),then)};
 })();
 </script>
+<script>requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('boot')?.remove()))</script>
 </body></html>
