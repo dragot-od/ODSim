@@ -50,7 +50,14 @@ button{font-size:13px}button:only-child{grid-column:1/-1}#log,#reg{font-size:12.
 #lot{display:grid;grid-template-columns:repeat(5,1fr);font-size:24px;background:#6b6f7a;border-radius:10px}#lot span{height:34px}#lot .road{background:#454954;border-block:1px dashed #ffd23f}
 .tag{font-size:13px;border-top:6px solid #8b5a2b}#br .card{max-height:100%;overflow:auto;margin:auto}
 #bars{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}@media(min-aspect-ratio:1/1){#opts{max-height:64%}}
-</style></head><body>
+</style><style id=sqframe>
+/* on a wide screen the whole game sits in a centred square; fixed screens stay inside it */
+@media (min-aspect-ratio:1/1) and (min-height:500px){
+ :root{background:#0b0713;overflow:hidden}
+ body{width:min(100vw,100vh);height:100%;margin:0 auto;transform:translateZ(0);position:relative;box-shadow:0 0 0 3px #ffd23f55,0 0 60px #000}
+}
+</style>
+</head><body>
 <main>
 <header><span>Depot Time</span><span id="hud"></span><button id="music" style="margin:0 0 0 auto;padding:2px 8px">Music on</button><button id="mute" style="margin:0;padding:2px 8px">Sound on</button><span id="goals"></span></header>
 <div id="stage"><canvas id="c" aria-label="Customer at the register"></canvas>
